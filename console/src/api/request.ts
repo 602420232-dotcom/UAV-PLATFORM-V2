@@ -101,8 +101,6 @@ const service: AxiosInstance = axios.create({
 const PUBLIC_PATHS = [
   '/v1/auth/',
   '/v1/dashboard/global',
-  '/v1/dashboard/api-ops',
-  '/v1/dashboard/research',
   '/v1/system/config/demo-mode',
 ]
 
@@ -116,16 +114,20 @@ service.interceptors.request.use(
     // 添加 API 版本 Header
     config.headers['X-API-Version'] = '1.0'
 
-    // 添加 Token
-    const token = getToken()
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`
-    }
-
-    // 未登录且非公开接口
     const url = config.url || ''
-    if (!token && !isPublicPath(url)) {
-      return Promise.reject(new Error('UNAUTHORIZED_SKIP'))
+    const isPublic = isPublicPath(url)
+
+    // 公开接口不携带 Token（避免旧无效 token 导致 403）
+    if (!isPublic) {
+      const token = getToken()
+      if (token) {
+        config.headers['Authorization'] = `Bearer ${token}`
+      }
+
+      // 未登录且非公开接口，直接拒绝
+      if (!token) {
+        return Promise.reject(new Error('UNAUTHORIZED_SKIP'))
+      }
     }
 
     // 附加 HMAC 签名（如果用户有 API Key Secret）
