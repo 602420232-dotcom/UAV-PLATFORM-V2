@@ -72,6 +72,7 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
     private static final long DEFAULT_TENANT_QPS = 1000;
     private static final long DEFAULT_API_KEY_QPS = 100;
     private static final long DEFAULT_WS_CONNECTIONS = 50;
+    private static final long ANONYMOUS_QPS = 100;
     private static final long WINDOW_SECONDS = 1;
 
     @Override
@@ -79,6 +80,11 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
         ServerHttpRequest request = exchange.getRequest();
         String requestId = request.getHeaders().getFirst("X-Request-ID");
         String path = request.getURI().getPath();
+
+        // Skip rate limiting for actuator/prometheus and health checks
+        if (path != null && (path.startsWith("/actuator") || path.equals("/health"))) {
+            return chain.filter(exchange);
+        }
 
         // Skip rate limiting for emergency requests
         String emergencyLevel = exchange.getAttributeOrDefault("emergencyLevel", "NORMAL");
@@ -107,7 +113,7 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
         }
 
         // No identity found, allow with a very low default limit
-        return checkRateLimit(exchange, chain, "anonymous:" + getClientIp(request), 10, requestId, "ANONYMOUS");
+        return checkRateLimit(exchange, chain, "anonymous:" + getClientIp(request), ANONYMOUS_QPS, requestId, "ANONYMOUS");
     }
 
     @SuppressWarnings("null")

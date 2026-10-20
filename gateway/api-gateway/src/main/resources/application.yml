@@ -28,8 +28,8 @@ spring:
   cloud:
     nacos:
       discovery:
-        enabled: false
-        server-addr: localhost:8848
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:nacos:8848}
     gateway:
       discovery:
         locator:
@@ -38,38 +38,34 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOriginPatterns: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+            allowedOriginPatterns: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:3002}
             allowedMethods: "*"
             allowedHeaders: "*"
             allowCredentials: true
       routes:
         # Auth API (认证 - 必须在 v1-legacy-proxy 之前，优先匹配)
         - id: auth-api
-          uri: lb://platform-api
+          uri: http://platform-api:8081
           predicates:
             - Path=/api/v1/auth/**, /api/v2/auth/**
           filters:
             - StripPrefix=0
 
-        # V1 Legacy System Proxy Routes (Phase 1: Full Proxy)
-        # 这些路由将旧系统请求转发到原项目
-        # 优先级高于 V2 路由，确保旧路径先匹配
-        - id: v1-legacy-proxy
-          uri: ${V1_BASE_URL:http://localhost:8080}
-          predicates:
-            - Path=/api/v1/weather/**, /api/v1/planning/**, /api/v1/risk/**, /api/v1/observation/**, /api/v1/assimilation/**, /api/v1/utm/**, /api/v1/tenants/**, /api/v1/api-keys/**, /api/v1/usage/**, /api/v1/platform/**, /api/v1/flight/**
-          filters:
-            - StripPrefix=0
-            - name: Retry
-              args:
-                retries: 2
-                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+        # V1 Legacy System Proxy Routes - DISABLED
+        # 原项目已迁移到各微服务，legacy 代理不再需要
+        # 如需启用，设置环境变量 V1_BASE_URL
+        # - id: v1-legacy-proxy
+        #   uri: ${V1_BASE_URL:http://localhost:8080}
+        #   predicates:
+        #     - Path=/api/v1/weather/**, /api/v1/planning/**, /api/v1/risk/**, /api/v1/observation/**, /api/v1/assimilation/**, /api/v1/utm/**, /api/v1/tenants/**, /api/v1/api-keys/**, /api/v1/usage/**, /api/v1/platform/**, /api/v1/flight/**
+        #   filters:
+        #     - StripPrefix=0
 
-        # Platform API (tenants, api-keys, usage, platform management)
+        # Platform API (tenants, api-keys, usage, platform management, dashboard, system)
         - id: platform-api
-          uri: lb://platform-api
+          uri: http://platform-api:8081
           predicates:
-            - Path=/api/v1/tenants/**, /api/v2/tenants/**, /api/v1/api-keys/**, /api/v2/api-keys/**, /api/v1/usage/**, /api/v2/usage/**, /api/v1/platform/**, /api/v2/platform/**
+            - Path=/api/v1/tenants/**, /api/v2/tenants/**, /api/v1/api-keys/**, /api/v2/api-keys/**, /api/v1/usage/**, /api/v2/usage/**, /api/v1/platform/**, /api/v2/platform/**, /api/v1/dashboard/**, /api/v2/dashboard/**, /api/v1/system/**, /api/v2/system/**, /api/v1/algorithms/**, /api/v2/algorithms/**
           filters:
             - StripPrefix=0
             - name: Retry
@@ -78,107 +74,6 @@ spring:
                 statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
 
         # UTM API (UTM service + flight planning)
-        - id: utm-api
-          uri: lb://utm-api
-          predicates:
-            - Path=/api/v1/utm/**, /api/v2/utm/**, /api/v1/flight/**, /api/v2/flight/**
-          filters:
-            - StripPrefix=0
-
-        # Weather API
-        - id: weather-api
-          uri: lb://weather-api
-          predicates:
-            - Path=/api/v1/weather/**, /api/v2/weather/**
-          filters:
-            - StripPrefix=0
-
-        # Assimilation API
-        - id: assimilation-api
-          uri: lb://assimilation-api
-          predicates:
-            - Path=/api/v1/assimilation/**, /api/v2/assimilation/**
-          filters:
-            - StripPrefix=0
-
-        # Risk API
-        - id: risk-api
-          uri: lb://risk-api
-          predicates:
-            - Path=/api/v1/risk/**, /api/v2/risk/**
-          filters:
-            - StripPrefix=0
-
-        # Observation API
-        - id: observation-api
-          uri: lb://observation-api
-          predicates:
-            - Path=/api/v1/observation/**, /api/v2/observation/**
-          filters:
-            - StripPrefix=0
-
-        # Planning API
-        - id: planning-api
-          uri: lb://planning-api
-          predicates:
-            - Path=/api/v1/planning/**, /api/v2/planning/**
-          filters:
-            - StripPrefix=0
-
-        # Actuator routes (direct access)
-        - id: actuator
-          uri: http://localhost:${server.port}
-          predicates:
-            - Path=/actuator/**
-
-  redis:
-    host: ${REDIS_HOST:localhost}
-    port: ${REDIS_PORT:6379}
-    password: ${REDIS_PASSWORD:}
-    database: 0
-    timeout: 2000ms
-    lettuce:
-      pool:
-        max-active: 50
-        max-idle: 20
-        min-idle: 5
-
----
-# Docker profile: explicit Docker service name routes (no Nacos discovery)
-spring:
-  config:
-    activate:
-      on-profile: docker
-  cloud:
-    nacos:
-      discovery:
-        enabled: false
-    gateway:
-      discovery:
-        locator:
-          enabled: false
-      routes:
-        # Auth API (认证)
-        - id: auth-api
-          uri: http://platform-api:8081
-          predicates:
-            - Path=/api/v1/auth/**, /api/v2/auth/**
-          filters:
-            - StripPrefix=0
-
-        # Platform API
-        - id: platform-api
-          uri: http://platform-api:8081
-          predicates:
-            - Path=/api/v1/tenants/**, /api/v2/tenants/**, /api/v1/api-keys/**, /api/v2/api-keys/**, /api/v1/usage/**, /api/v2/usage/**, /api/v1/platform/**, /api/v2/platform/**
-          filters:
-            - StripPrefix=0
-            - name: Retry
-              args:
-                retries: 3
-                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
-
-        # UTM API
         - id: utm-api
           uri: http://utm-api:8087
           predicates:
@@ -226,143 +121,20 @@ spring:
           filters:
             - StripPrefix=0
 
-        # Algorithm Engine (Python)
-        - id: algorithm-engine
-          uri: http://algorithm-engine:9090
-          predicates:
-            - Path=/api/v1/algorithms/**, /api/v2/algorithms/**, /api/v1/tasks/**, /api/v2/tasks/**
-          filters:
-            - StripPrefix=0
-
         # Actuator routes (direct access)
         - id: actuator
           uri: http://localhost:${server.port}
           predicates:
             - Path=/actuator/**
 
----
-# Local E2E profile: explicit localhost routes (no Nacos discovery)
-spring:
-  config:
-    activate:
-      on-profile: local
-  cloud:
-    gateway:
-      routes:
-        # Auth API (认证)
-        - id: auth-api
-          uri: http://localhost:18081
-          predicates:
-            - Path=/api/v1/auth/**, /api/v2/auth/**
-          filters:
-            - StripPrefix=0
-
-        # Platform API (tenants, api-keys, usage, platform management)
-        - id: platform-api
-          uri: http://localhost:18081
-          predicates:
-            - Path=/api/v1/tenants/**, /api/v2/tenants/**, /api/v1/api-keys/**, /api/v2/api-keys/**, /api/v1/usage/**, /api/v2/usage/**, /api/v1/platform/**, /api/v2/platform/**
-          filters:
-            - StripPrefix=0
-            - name: Retry
-              args:
-                retries: 3
-                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
-
-        # UTM API (UTM service + flight planning)
-        - id: utm-api
-          uri: http://localhost:18087
-          predicates:
-            - Path=/api/v1/utm/**, /api/v2/utm/**, /api/v1/flight/**, /api/v2/flight/**
-          filters:
-            - StripPrefix=0
-
-        # Weather API
-        - id: weather-api
-          uri: http://localhost:18082
-          predicates:
-            - Path=/api/v1/weather/**, /api/v2/weather/**
-          filters:
-            - StripPrefix=0
-
-        # Assimilation API
-        - id: assimilation-api
-          uri: http://localhost:18083
-          predicates:
-            - Path=/api/v1/assimilation/**, /api/v2/assimilation/**
-          filters:
-            - StripPrefix=0
-
-        # Risk API
-        - id: risk-api
-          uri: http://localhost:18084
-          predicates:
-            - Path=/api/v1/risk/**, /api/v2/risk/**
-          filters:
-            - StripPrefix=0
-
-        # Observation API
-        - id: observation-api
-          uri: http://localhost:18085
-          predicates:
-            - Path=/api/v1/observation/**, /api/v2/observation/**
-          filters:
-            - StripPrefix=0
-
-        # Planning API
-        - id: planning-api
-          uri: http://localhost:18086
-          predicates:
-            - Path=/api/v1/planning/**, /api/v2/planning/**
-          filters:
-            - StripPrefix=0
-
-        # Actuator routes (direct access)
-        - id: actuator
-          uri: http://localhost:${server.port}
-          predicates:
-            - Path=/actuator/**
-
-# Gateway specific configuration
-gateway:
-  utm:
-    whitelist: ${UTM_WHITELIST:127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
-    secret: ${UTM_SECRET}
-    replay-window: 300
-
-  rate-limit:
-    default-tenant-qps: 1000
-    default-api-key-qps: 100
-    default-ws-connections: 50
-    window-seconds: 1
-    tenant-limits:
-      premium: 5000
-      enterprise: 10000
-    api-key-limits:
-      internal-service: 10000
-    path-limits:
-      /api/v1/uav/control: 500
-      /api/v1/utm/callback: 200
-      /api/v1/flight/plan: 300
-    ws-connection-limits:
-      premium: 200
-      enterprise: 500
-
-# Management endpoints
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,gateway,metrics,prometheus
-  endpoint:
-    health:
-      show-details: always
-    gateway:
-      enabled: true
-
-# Logging
-logging:
-  level:
-    com.uav.gateway: INFO
-    org.springframework.cloud.gateway: INFO
-    reactor.netty: WARN
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: 0
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 50
+        max-idle: 20
+        min-idle: 5

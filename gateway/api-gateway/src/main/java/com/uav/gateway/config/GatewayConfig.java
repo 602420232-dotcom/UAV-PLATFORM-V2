@@ -16,7 +16,7 @@ import java.util.Arrays;
 @Configuration
 public class GatewayConfig {
 
-    @Value("${gateway.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+    @Value("${gateway.cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://localhost:3002}")
     private String allowedOrigins;
 
     @Bean
