@@ -12,15 +12,18 @@ services:
       - MYSQL_SERVICE_HOST=mysql
       - MYSQL_SERVICE_PORT=3306
       - MYSQL_SERVICE_DB_NAME=nacos
-      - MYSQL_SERVICE_USER=nacos
-      - MYSQL_SERVICE_PASSWORD=nacos
+      - MYSQL_SERVICE_USER=root
+      - MYSQL_SERVICE_PASSWORD=${MYSQL_PASSWORD}
       - MYSQL_SERVICE_DB_PARAM=characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true
       - NACOS_AUTH_TOKEN=${NACOS_AUTH_TOKEN:-VUVBVFBMQVRGT1JNX1BBVENIX1NFQ1JFVF9LRVlfMjAyNA==}
       - NACOS_AUTH_IDENTITY_KEY=serverIdentity
       - NACOS_AUTH_IDENTITY_VALUE=security
+      - NACOS_CORE_NAMESPACE_MIGRATE=false
+      - NACOS_SERVER_IP=127.0.0.1
+      - JVM_CUSTOM_OPTS=-Dnacos.standalone=true -DembeddedStorage=true
     ports:
       - "127.0.0.1:8950:8848"
-      - "9848:9848"
+      - "19848:9848"
     depends_on:
       mysql:
         condition: service_healthy
@@ -46,7 +49,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD || mysqladmin ping -h localhost -u nacos -p$$MYSQL_PASSWORD"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -115,9 +118,16 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
-      - JAVA_OPTS=-Xms512m -Xmx1024m -XX:+UseG1GC
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
+      - NACOS_SERVER_ADDR=nacos:8848
+      - JAVA_OPTS=-Xms256m -Xmx768m -XX:+UseG1GC -XX:MaxMetaspaceSize=256m -XX:CompressedClassSpaceSize=64m -Xss256k
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
     depends_on:
       redis:
         condition: service_healthy
@@ -155,7 +165,7 @@ services:
       - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
       - KAFKA_MOCK=false
-      - JWT_SECRET=${JWT_SECRET}
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
       nacos:
@@ -185,13 +195,21 @@ services:
       - NACOS_SERVER_ADDR=nacos:8848
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_MOCK=false
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
+      mysql:
+        condition: service_healthy
       nacos:
         condition: service_started
       kafka:
@@ -221,12 +239,17 @@ services:
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
       - MYSQL_USER=root
-      - MYSQL_PASSWORD=rootpass
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_MOCK=false
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
       nacos:
@@ -256,12 +279,22 @@ services:
       - "8254:8084"
     environment:
       - NACOS_SERVER_ADDR=nacos:8848
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_platform?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
+      mysql:
+        condition: service_healthy
       nacos:
         condition: service_started
     healthcheck:
@@ -289,12 +322,17 @@ services:
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
       - MYSQL_USER=root
-      - MYSQL_PASSWORD=rootpass
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_MOCK=false
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
       nacos:
@@ -328,12 +366,17 @@ services:
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
       - MYSQL_USER=root
-      - MYSQL_PASSWORD=rootpass
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_MOCK=false
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
       nacos:
@@ -367,10 +410,15 @@ services:
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
       - MYSQL_USER=root
-      - MYSQL_PASSWORD=rootpass
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
       nacos:
