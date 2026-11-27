@@ -10,6 +10,15 @@ CREATE DATABASE IF NOT EXISTS uav_observation CHARACTER SET utf8mb4 COLLATE utf8
 CREATE DATABASE IF NOT EXISTS uav_planning CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS uav_utm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- Root stack (trae/docker-compose.yml) service databases.
+-- Without these, wrf-processor/data-assimilation/path-planning/meteor-forecast/
+-- weather-collector fail at startup with "Unknown database" / access errors.
+CREATE DATABASE IF NOT EXISTS wrf_processor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS data_assimilation CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS path_planning CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS meteor_forecast CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS uav_weather CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- ============================================================
 -- 2. Grant privileges
 -- ============================================================
@@ -18,6 +27,11 @@ GRANT ALL PRIVILEGES ON uav_assimilation.* TO 'root'@'%';
 GRANT ALL PRIVILEGES ON uav_observation.* TO 'root'@'%';
 GRANT ALL PRIVILEGES ON uav_planning.* TO 'root'@'%';
 GRANT ALL PRIVILEGES ON uav_utm.* TO 'root'@'%';
+GRANT ALL PRIVILEGES ON wrf_processor.* TO 'root'@'%';
+GRANT ALL PRIVILEGES ON data_assimilation.* TO 'root'@'%';
+GRANT ALL PRIVILEGES ON path_planning.* TO 'root'@'%';
+GRANT ALL PRIVILEGES ON meteor_forecast.* TO 'root'@'%';
+GRANT ALL PRIVILEGES ON uav_weather.* TO 'root'@'%';
 FLUSH PRIVILEGES;
 
 -- ============================================================
