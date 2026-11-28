@@ -252,6 +252,14 @@ class VRPTWPlanner:
         k = max(1, int(num_vehicles or 1))
         routes = [list(r) for r in routes if r]
         if len(routes) <= k:
+            # 路线数已满足车队上限，但仍需按权重做负载再均衡
+            if balance_weight > 0:
+                total = sum(float(demands[c]) for r in routes for c in r)
+                cap = max(float(capacity), total / max(k, 1))
+                routes = self._rebalance_loads(
+                    routes, k, cap, demands, cost_matrix, time_matrix,
+                    earliest, latest, service_time,
+                )
             return routes
 
         total_demand = sum(float(demands[c]) for r in routes for c in r)
@@ -299,11 +307,12 @@ class VRPTWPlanner:
         if len(routes) > k:
             routes = self._balanced_repack(routes, k, eff_cap, demands, earliest)
 
-        # 负载再均衡：重载路线逐点/逐对移到轻载路线
-        routes = self._rebalance_loads(
-            routes, k, eff_cap, demands, cost_matrix, time_matrix,
-            earliest, latest, service_time,
-        )
+        # 负载再均衡：重载路线逐点/逐对移到轻载路线（weight=0 时关闭）
+        if balance_weight > 0:
+            routes = self._rebalance_loads(
+                routes, k, eff_cap, demands, cost_matrix, time_matrix,
+                earliest, latest, service_time,
+            )
         return routes
 
     def _balanced_repack(self, routes, k, eff_cap, demands, earliest):

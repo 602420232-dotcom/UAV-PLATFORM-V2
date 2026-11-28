@@ -303,6 +303,9 @@ public class PlanningService {
         p.put("capacity", capacity);
         p.put("speed", speed);
         p.put("time_windows", List.of());
+        if (request.getBalanceWeight() != null) {
+            p.put("balance_weight", request.getBalanceWeight());
+        }
         return p;
     }
 

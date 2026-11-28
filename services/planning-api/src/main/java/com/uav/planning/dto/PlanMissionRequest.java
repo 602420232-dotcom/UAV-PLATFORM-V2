@@ -25,4 +25,7 @@ public class PlanMissionRequest {
 
     /** 优先级配置 */
     private Map<String, Integer> priorities;
+
+    /** 负载均衡惩罚权重（可选，默认 0.5；0=关闭均衡） */
+    private Double balanceWeight;
 }
