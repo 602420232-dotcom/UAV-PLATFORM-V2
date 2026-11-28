@@ -167,7 +167,7 @@ public class UavTrackingService {
      * 查询冲突告警列表（前端 /api/v1/utm/conflict-alerts）。
      * status 为空时返回全部；limit 由 controller 限制到 200。
      */
-    public List<ConflictAlert> listAlerts(String status, int limit) {
+    public List<ConflictAlert> listAlerts(String status, int offset, int limit) {
         if (mockEnabled) {
             MockContext.setMockMode();
             return List.of();
@@ -182,7 +182,7 @@ public class UavTrackingService {
             }
         }
         wrapper.orderByDesc(ConflictAlert::getCreatedAt)
-                .last("LIMIT " + Math.max(1, Math.min(limit, 200)));
+                .last("LIMIT " + Math.max(0, offset) + ", " + Math.max(1, Math.min(limit, 200)));
         return conflictAlertMapper.selectList(wrapper);
     }
 

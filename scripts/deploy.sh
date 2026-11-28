@@ -145,6 +145,12 @@ deploy() {
     # 等待基础设施就绪
     log_info "等待基础设施服务就绪..."
     wait_for_service "uav-mysql" 60
+
+    # 2026-11-28: 应用 RBAC 列差异补丁（幂等；重复列错误忽略）
+    log_info "应用 RBAC 补丁 (patch-20261128-rbac.sql)..."
+    docker exec -i uav-mysql mysql --force -uroot -p"${MYSQL_ROOT_PASSWORD:-}" uav_platform < "$SCRIPT_DIR/patch-20261128-rbac.sql" 2>/dev/null || \
+        log_warn "RBAC 补丁应用失败或已应用（可忽略重复列错误）"
+
     wait_for_service "uav-redis" 30
     wait_for_service "uav-nacos" 60
 

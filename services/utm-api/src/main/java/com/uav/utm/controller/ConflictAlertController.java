@@ -30,8 +30,10 @@ public class ConflictAlertController {
     @Operation(summary = "冲突告警列表", description = "按状态与条数查询冲突告警，默认 ACTIVE、50 条")
     public Result<List<ConflictAlert>> listAlerts(
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "50") int limit) {
         int capped = Math.max(1, Math.min(limit, 200));
-        return Result.success(uavTrackingService.listAlerts(status, capped));
+        int safeOffset = Math.max(0, offset);
+        return Result.success(uavTrackingService.listAlerts(status, safeOffset, capped));
     }
 }

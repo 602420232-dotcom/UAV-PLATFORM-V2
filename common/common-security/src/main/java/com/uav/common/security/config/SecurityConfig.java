@@ -59,6 +59,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/health").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers("/actuator/**").permitAll()  // P5: 监控指标开放（内网）
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/api/v1/dashboard/global").permitAll()
                 .requestMatchers("/api/v1/weather/point", "/api/v1/weather/region", "/api/v1/weather/wind-profile").permitAll()
