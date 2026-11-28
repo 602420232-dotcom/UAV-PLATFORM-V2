@@ -18,6 +18,7 @@ from app.config import get_settings
 from app.core.error_handler import register_error_handlers
 from app.core.registry import get_registry
 from app.core.scheduler import TaskScheduler
+from app.transport.kafka_task_consumer import KafkaTaskConsumer
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,9 +49,37 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     _register_builtin_algorithms()
     _update_registered_metrics()
 
+    # Kafka task consumer: Java planning-api -> engine（缺失的桥接）
+    import asyncio
+
+    task_consumer = KafkaTaskConsumer(
+        bootstrap_servers=settings.kafka_bootstrap_servers,
+        topic=settings.kafka_tasks_topic,
+        group_id=settings.kafka_consumer_group + "-tasks",
+    )
+
+    async def _handle_task(data: dict) -> None:
+        algo = str(data.get("algorithm_id"))
+        registry = get_registry()
+        if algo not in registry and algo.lower() in registry:
+            algo = algo.lower()  # Java 侧 VRPTW -> 注册表 vrptw
+        await scheduler.submit(
+            algorithm_id=algo,
+            params=data.get("params") or {},
+            priority=int(data.get("priority") or 0),
+            callback_topic=data.get("callback_topic") or settings.kafka_results_topic,
+            task_id=data.get("task_id"),
+        )
+
+    task_consumer.on_task(_handle_task)
+    await task_consumer.start()
+    consumer_task = asyncio.create_task(task_consumer.consume())
+
     logger.info("Algorithm Engine ready. Registered %d algorithms.", len(get_registry()))
     yield
 
+    consumer_task.cancel()
+    await task_consumer.stop()
     await scheduler.stop()
     logger.info("Algorithm Engine shut down.")
 

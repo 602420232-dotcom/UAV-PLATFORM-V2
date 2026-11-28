@@ -75,12 +75,13 @@ class TaskScheduler:
         params: dict[str, Any],
         priority: int = 0,
         callback_topic: Optional[str] = None,
+        task_id: Optional[str] = None,
     ) -> str:
         """Submit a new task and return its *task_id*.
 
         Higher *priority* values are scheduled first.
         """
-        task_id = str(uuid.uuid4())
+        task_id = task_id or str(uuid.uuid4())
         status = TaskStatus(
             task_id=task_id,
             algorithm_id=algorithm_id,
@@ -209,7 +210,7 @@ class TaskScheduler:
                         callback_topic,
                         task_id=task_id,
                         algorithm_id=payload.get("algorithm_id", ""),
-                        status_value=status.status.value,
+                        status_value=status.status.value.upper(),
                         result=status.result if status.status == TaskStatusEnum.SUCCESS else None,
                         error=status.error,
                     )

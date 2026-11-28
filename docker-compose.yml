@@ -382,6 +382,8 @@ services:
       - ALGORITHM_ENGINE_URL=http://algorithm-engine:9090
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_MOCK=false
+      - MOCK_ENABLED=false
+      - SPRING_KAFKA_PRODUCER_PROPERTIES_DELIVERY_TIMEOUT_MS=120000
       - SECURITY_JWT_SECRET=${JWT_SECRET}
       - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:

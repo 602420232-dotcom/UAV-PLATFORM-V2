@@ -143,6 +143,9 @@ public class PlanningResultConsumer extends AbstractAlgorithmResultConsumer {
                 Object schedule = message.getResult().get("schedule");
                 if (schedule != null) {
                     plan.setScheduleJson(objectMapper.writeValueAsString(schedule));
+                } else if (message.getResult().get("routes") != null) {
+                    // ★ 2026-11-28：VRPTW 引擎返回 routes 结构，直接落库
+                    plan.setScheduleJson(objectMapper.writeValueAsString(message.getResult()));
                 }
                 Object score = message.getResult().get("overallScore");
                 if (score != null) {

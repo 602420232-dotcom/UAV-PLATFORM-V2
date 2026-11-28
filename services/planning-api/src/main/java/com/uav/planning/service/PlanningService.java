@@ -244,6 +244,9 @@ public class PlanningService {
         params.put("taskList", request.getTaskList());
         params.put("areaBounds", request.getAreaBounds());
         params.put("priorities", request.getPriorities());
+        // ★ 2026-11-28：algorithm-engine 的 VRPTW 实际入参是 start/waypoints 等，
+        //   这里补一层转换，否则任务提交后引擎拿到空航线（契约不一致）。
+        params.putAll(buildVrptwParams(request));
 
         AlgorithmTaskMessage taskMessage = AlgorithmTaskMessage.builder()
                 .taskId(taskIdStr)
@@ -255,6 +258,60 @@ public class PlanningService {
 
         log.info("任务规划已提交到数据库和Kafka, taskId={}", taskIdStr);
         return task;
+    }
+
+
+    /**
+     * 把 mission 的 uavList/taskList 转成 VRPTW 引擎入参。
+     * task 坐标兼容 lat/lng 或 location=[x,y]；缺省用 areaBounds 中心。
+     */
+    private Map<String, Object> buildVrptwParams(PlanMissionRequest request) {
+        Map<String, Object> p = new HashMap<>();
+        List<Map<String, Object>> uavs = request.getUavList() == null ? List.of() : request.getUavList();
+        List<Map<String, Object>> tasks = request.getTaskList() == null ? List.of() : request.getTaskList();
+        double centerLat = 30.6, centerLng = 104.0;
+        Map<String, Double> bounds = request.getAreaBounds();
+        if (bounds != null) {
+            centerLat = (bounds.getOrDefault("minLat", centerLat) + bounds.getOrDefault("maxLat", centerLat)) / 2.0;
+            centerLng = (bounds.getOrDefault("minLng", centerLng) + bounds.getOrDefault("maxLng", centerLng)) / 2.0;
+        }
+        List<List<Double>> waypoints = new ArrayList<>();
+        for (Map<String, Object> t : tasks) {
+            Double lat = toDouble(t.get("lat"));
+            Double lng = toDouble(t.get("lng"));
+            Object loc = t.get("location");
+            if (loc instanceof List<?> list && list.size() >= 2) {
+                lat = lat != null ? lat : toDouble(list.get(0));
+                lng = lng != null ? lng : toDouble(list.get(1));
+            }
+            if (lat == null) lat = centerLat;
+            if (lng == null) lng = centerLng;
+            waypoints.add(List.of(lat, lng));
+        }
+        double capacity = 10.0, speed = 1.0;
+        if (!uavs.isEmpty()) {
+            Map<String, Object> u0 = uavs.get(0);
+            Double cp = toDouble(u0.get("maxPayload"));
+            Double sp = toDouble(u0.get("speed"));
+            if (cp != null) capacity = cp;
+            if (sp != null) speed = sp;
+        }
+        p.put("start", List.of(centerLat, centerLng));
+        p.put("goal", List.of(centerLat, centerLng));
+        p.put("waypoints", waypoints);
+        p.put("num_vehicles", Math.max(1, uavs.size()));
+        p.put("capacity", capacity);
+        p.put("speed", speed);
+        p.put("time_windows", List.of());
+        return p;
+    }
+
+    private static Double toDouble(Object v) {
+        if (v instanceof Number n) return n.doubleValue();
+        if (v instanceof String str) {
+            try { return Double.parseDouble(str); } catch (NumberFormatException ignored) { return null; }
+        }
+        return null;
     }
 
     private boolean cancelTaskDb(Long taskId) {
