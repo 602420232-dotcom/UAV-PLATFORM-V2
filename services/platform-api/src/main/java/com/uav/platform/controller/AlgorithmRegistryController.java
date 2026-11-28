@@ -40,7 +40,7 @@ public class AlgorithmRegistryController {
      * POST /api/v1/algorithms/register
      */
     @PostMapping("/register")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:POST:register') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
     public Result<AlgorithmRegistration> register(@Valid @RequestBody RegisterAlgorithmRequest request) {
         AlgorithmRegistration registration = new AlgorithmRegistration();
         registration.setName(request.getName());
@@ -59,7 +59,7 @@ public class AlgorithmRegistryController {
      * GET /api/v1/algorithms
      */
     @GetMapping({"", "/list"})
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:GET') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
     public Result<Page<AlgorithmRegistration>> list(
             @RequestParam(defaultValue = "1") Integer current,
             @RequestParam(defaultValue = "20") Integer size,
@@ -77,7 +77,7 @@ public class AlgorithmRegistryController {
      * GET /api/v1/algorithms/{id}
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:GET:{id}') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
     public Result<AlgorithmRegistration> getById(@PathVariable Long id) {
         AlgorithmRegistration registration = algorithmRegistryService.getById(id);
         if (registration == null) {
@@ -91,7 +91,7 @@ public class AlgorithmRegistryController {
      * DELETE /api/v1/algorithms/{id}
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:DELETE:{id}') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
     public Result<Void> delete(@PathVariable Long id) {
         algorithmRegistryService.unregister(id);
         return Result.success();
@@ -102,7 +102,7 @@ public class AlgorithmRegistryController {
      * POST /api/v1/algorithms/{id}/versions
      */
     @PostMapping("/{id}/versions")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:POST:{id}:versions') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
     public Result<AlgorithmRegistration> publishVersion(
             @PathVariable Long id,
             @Valid @RequestBody PublishVersionRequest request) {
@@ -116,7 +116,7 @@ public class AlgorithmRegistryController {
      * GET /api/v1/algorithms/{id}/versions
      */
     @GetMapping("/{id}/versions")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:GET:{id}:versions') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
     public Result<List<AlgorithmRegistration>> getVersions(@PathVariable Long id) {
         AlgorithmRegistration base = algorithmRegistryService.getById(id);
         if (base == null) {
@@ -131,7 +131,7 @@ public class AlgorithmRegistryController {
      * POST /api/v1/algorithms/{id}/health-check
      */
     @PostMapping("/{id}/health-check")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:POST:{id}:health-check') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
     public Result<Boolean> healthCheck(@PathVariable Long id) {
         boolean healthy = algorithmRegistryService.healthCheck(id);
         return Result.success(healthy);
@@ -142,7 +142,7 @@ public class AlgorithmRegistryController {
      * POST /api/v1/algorithms/health-check-all
      */
     @PostMapping("/health-check-all")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:POST:health-check-all') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
     public Result<Void> healthCheckAll() {
         algorithmRegistryService.healthCheckAll();
         return Result.success();
@@ -155,7 +155,7 @@ public class AlgorithmRegistryController {
      * GET /api/v1/algorithms/registry/stats
      */
     @GetMapping("/registry/stats")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:GET:registry:stats') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
     public Result<Map<String, Object>> getRegistryStats() {
         Map<String, Object> stats = algorithmRegistryService.getCategoryStats();
         return Result.success(stats);
@@ -166,7 +166,7 @@ public class AlgorithmRegistryController {
      * GET /api/v1/algorithms/registry/{category}
      */
     @GetMapping("/registry/{category}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:GET:registry:{category}') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR', 'TENANT_ADMIN')")
     public Result<List<AlgorithmRegistration>> listByCategory(@PathVariable String category) {
         List<AlgorithmRegistration> list = algorithmRegistryService.listByCategory(category);
         return Result.success(list);
@@ -177,7 +177,7 @@ public class AlgorithmRegistryController {
      * PUT /api/v1/algorithms/registry/{id}/status
      */
     @PutMapping("/registry/{id}/status")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:PUT:registry:{id}:status') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
     public Result<Void> toggleStatus(
             @PathVariable Long id,
             @RequestParam boolean enable) {
@@ -190,7 +190,7 @@ public class AlgorithmRegistryController {
      * POST /api/v1/algorithms/registry/{id}/test
      */
     @PostMapping("/registry/{id}/test")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:POST:registry:{id}:test') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN', 'OPERATOR')")
     public Result<Map<String, Object>> testAlgorithm(
             @PathVariable Long id,
             @RequestBody(required = false) Map<String, Object> params) {
@@ -203,7 +203,7 @@ public class AlgorithmRegistryController {
      * POST /api/v1/algorithms/{id}/status
      */
     @PostMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:algorithms:POST:{id}:status') or hasAnyRole('SUPER_ADMIN', 'ALGORITHM_ADMIN')")
     public Result<Void> updateStatus(
             @PathVariable Long id,
             @RequestParam Integer status) {

@@ -52,7 +52,7 @@ public class PlanningController {
     })
     @Idempotent
     @PostMapping("/path")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:planning:POST:path') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<PlanningTask> planPath(@Valid @RequestBody PlanPathRequest request) {
         return Result.success(planningService.submitPathPlanning(request));
     }
@@ -92,7 +92,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:planning:GET:tasks:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<PlanningTask> getTask(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -118,7 +118,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks/{id}/result")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:planning:GET:tasks:{id}:result') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<PathResult> getPathResult(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -144,7 +144,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks/{id}/mission")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:planning:GET:tasks:{id}:mission') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<MissionPlan> getMissionPlan(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -188,7 +188,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/tasks/{id}/cancel")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:planning:POST:tasks:{id}:cancel') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> cancelTask(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {

@@ -21,7 +21,7 @@ public class FlightPlanController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> submitPlan(@Valid @RequestBody SubmitFlightPlanRequest request) {
         FlightPlan plan = new FlightPlan();
         plan.setUavId(request.getUavId());

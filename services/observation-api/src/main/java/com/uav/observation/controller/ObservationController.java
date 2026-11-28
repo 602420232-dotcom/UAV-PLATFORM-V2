@@ -47,7 +47,7 @@ public class ObservationController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:observation:tasks:POST') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<ObservationTask> createTask(@Valid @RequestBody CreateObservationRequest request) {
         return Result.success(observationService.createTask(request));
     }

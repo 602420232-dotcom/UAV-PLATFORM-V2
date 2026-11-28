@@ -49,7 +49,7 @@ public class ObservationDecisionController {
      * 获取决策历史
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:observation:decisions:GET') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<ObservationDecision>> getDecisionHistory() {
         return Result.success(observationDecisionService.getDecisionHistory());
     }

@@ -39,7 +39,7 @@ public class UtmEnvironmentController {
      * 获取当前 UTM 环境配置
      */
     @GetMapping("/config")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:utm:environment:GET:config') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'OPERATOR')")
     public Result<UtmEnvironmentConfig> getConfig() {
         UtmEnvironmentConfig config = new UtmEnvironmentConfig();
         config.setMockEnabled(mockEnabled);
@@ -60,7 +60,7 @@ public class UtmEnvironmentController {
      * </ul>
      */
     @PostMapping("/switch")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:utm:environment:POST:switch') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
     public Result<Map<String, String>> switchMode(@RequestBody SwitchModeRequest request) {
         String mode = request.getMode();
         Map<String, String> result = new HashMap<>();
@@ -107,7 +107,7 @@ public class UtmEnvironmentController {
      * 测试外部 UTM 连接
      */
     @PostMapping("/test-connection")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:utm:environment:POST:test-connection') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
     public Result<Map<String, Object>> testExternalConnection() {
         Map<String, Object> result = new HashMap<>();
 

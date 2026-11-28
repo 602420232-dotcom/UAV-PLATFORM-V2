@@ -28,7 +28,7 @@ public class ApiKeyController {
     private final ApiKeyServiceImpl apiKeyService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:POST') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<ApiKey> generate(@Valid @RequestBody GenerateApiKeyRequest request) {
         ApiKey apiKey = apiKeyService.generateApiKey(
                 request.getTenantId(),
@@ -52,7 +52,7 @@ public class ApiKeyController {
     }
 
     @PostMapping("/{id}/enable")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:GET:tenant:{tenantId}') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> enable(@PathVariable Long id) {
         apiKeyService.enableApiKey(id);
         return Result.success();

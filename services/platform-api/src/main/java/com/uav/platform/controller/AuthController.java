@@ -177,7 +177,7 @@ public class AuthController {
      * 重置密码（仅限SUPER_ADMIN和TENANT_ADMIN）
      */
     @PostMapping("/reset-password")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:auth:POST:reset-password') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
     public Result<String> resetPassword(@RequestBody Map<String, String> body) {
         String username = body.get("username");
         String newPassword = body.get("newPassword");

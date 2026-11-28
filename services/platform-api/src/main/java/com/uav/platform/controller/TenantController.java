@@ -32,7 +32,7 @@ public class TenantController {
      * 创建租户 - 仅 ADMIN 角色可操作
      */
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:tenants:POST') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
     public Result<Tenant> create(@Valid @RequestBody CreateTenantRequest request) {
         Tenant tenant = tenantService.createTenant(
                 request.getName(),
@@ -55,7 +55,7 @@ public class TenantController {
      * 分页查询租户列表 - ADMIN 或 OPERATOR 可查看
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:tenants:GET:{id}') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'OPERATOR')")
     public Result<Page<Tenant>> list(
             @RequestParam(defaultValue = "1") Integer current,
             @RequestParam(defaultValue = "10") Integer size) {

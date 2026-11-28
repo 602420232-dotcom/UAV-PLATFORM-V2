@@ -28,7 +28,7 @@ public class MpcController {
      * 提交 MPC 滚动规划任务
      */
     @PostMapping("/submit")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:planning:mpc:POST:submit') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<String> submitMpcPlanning(@Valid @RequestBody MpcPlanRequest request) {
         String taskId = mpcService.submitMpcPlanning(request);
         return Result.success(taskId);
@@ -38,7 +38,7 @@ public class MpcController {
      * 获取 MPC 规划状态
      */
     @GetMapping("/tasks/{taskId}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:planning:mpc:GET:tasks:{taskId}') or hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<PlanningTask> getMpcStatus(@PathVariable String taskId) {
         PlanningTask task = mpcService.getMpcStatus(taskId);
         if (task == null) {
@@ -51,7 +51,7 @@ public class MpcController {
      * 获取 MPC 规划结果（最新航段）
      */
     @GetMapping("/tasks/{taskId}/result")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:planning:mpc:GET:tasks:{taskId}:result') or hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<MpcResult> getMpcResult(@PathVariable String taskId) {
         MpcResult result = mpcService.getMpcResult(taskId);
         if (result == null) {
@@ -64,7 +64,7 @@ public class MpcController {
      * 更新实时位置（触发重规划）
      */
     @PostMapping("/update-position")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:planning:mpc:POST:update-position') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<MpcUpdateResponse> updatePosition(@Valid @RequestBody MpcPositionUpdate request) {
         MpcUpdateResponse response = mpcService.updatePosition(request);
         return Result.success(response);
@@ -74,7 +74,7 @@ public class MpcController {
      * 取消 MPC 任务
      */
     @PostMapping("/tasks/{taskId}/cancel")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:planning:mpc:POST:tasks:{taskId}:cancel') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> cancelMpc(@PathVariable String taskId) {
         boolean cancelled = mpcService.cancelMpc(taskId);
         if (!cancelled) {
