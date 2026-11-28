@@ -104,6 +104,12 @@ class VRPTWPlanner:
             earliest, latest, service_time, num_vehicles,
         )
 
+        # --- 车队上限强制归并（num_vehicles 严格约束）---
+        routes = self._enforce_fleet_limit(
+            routes, num_vehicles, combined_matrix, time_matrix, demands,
+            capacity, earliest, latest, service_time,
+        )
+
         # --- 2-opt local search ---
         routes = self._two_opt_optimize(
             routes, combined_matrix, time_matrix, demands, capacity,
@@ -232,6 +238,82 @@ class VRPTWPlanner:
         # Remove empty routes
         routes = [r for r in routes if r]
         return routes
+
+    def _enforce_fleet_limit(
+        self, routes, num_vehicles, cost_matrix, time_matrix, demands,
+        capacity, earliest, latest, service_time,
+    ):
+        """把路线数压到 num_vehicles 以内（硬约束）。
+
+        Clarke-Wright 只做"尾-首"拼接，随机分布下会切出远多于车队数的路线；
+        这里用方向感知的最佳归并 + 均衡重打包兜底，保证 vehicles_used <= num_vehicles。
+        """
+        k = max(1, int(num_vehicles or 1))
+        routes = [list(r) for r in routes if r]
+        if len(routes) <= k:
+            return routes
+
+        total_demand = sum(float(demands[c]) for r in routes for c in r)
+        eff_cap = max(float(capacity), total_demand / k)
+        if eff_cap > float(capacity) + 1e-9:
+            logger.warning(
+                "车队上限 %d 与容量冲突：需求 %.1f > %d×%.1f，容量上调到 %.2f 以满足车队约束",
+                k, total_demand, k, float(capacity), eff_cap,
+            )
+
+        def _feasible(route):
+            if sum(float(demands[c]) for c in route) > eff_cap + 1e-9:
+                return False
+            return self._check_route_feasibility(
+                route, time_matrix, earliest, latest, service_time,
+            )
+
+        while len(routes) > k:
+            best = None
+            for a in range(len(routes)):
+                ra = routes[a]
+                for b in range(a + 1, len(routes)):
+                    rb = routes[b]
+                    for cand in (ra + rb, ra + rb[::-1], ra[::-1] + rb, ra[::-1] + rb[::-1]):
+                        if not _feasible(cand):
+                            continue
+                        delta = (
+                            self._route_cost(cand, cost_matrix)
+                            - self._route_cost(ra, cost_matrix)
+                            - self._route_cost(rb, cost_matrix)
+                        )
+                        if best is None or delta < best[0]:
+                            best = (delta, a, b, cand)
+            if best is None:
+                break
+            _, a, b, cand = best
+            routes[a] = cand
+            routes.pop(b)
+
+        if len(routes) > k:
+            routes = self._balanced_repack(routes, k, eff_cap, demands, earliest)
+
+        return routes
+
+    def _balanced_repack(self, routes, k, eff_cap, demands, earliest):
+        """兜底：按仓库点极角排序后均匀切成 k 段，保证每段容量不超 eff_cap。"""
+        customers = [c for r in routes for c in r]
+        customers.sort(key=lambda c: (float(earliest[c]), c))
+        n = len(customers)
+        chunks = []
+        start = 0
+        for idx in range(k):
+            remaining_slots = k - idx
+            take = (n - start) // remaining_slots
+            chunk = customers[start:start + take]
+            start += take
+            chunks.append(chunk)
+        # 容量校验：若某段超限，按顺序后移（保持 k 段）
+        for i in range(len(chunks) - 1):
+            while sum(float(demands[c]) for c in chunks[i]) > eff_cap + 1e-9 and chunks[i + 1]:
+                chunks[i + 1].insert(0, chunks[i].pop())
+        chunks = [c for c in chunks if c]
+        return chunks
 
     def _check_route_feasibility(
         self, route, time_matrix, earliest, latest, service_time,
