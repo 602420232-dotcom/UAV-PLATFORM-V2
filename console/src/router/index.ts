@@ -74,28 +74,10 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '运营仪表盘', icon: 'Odometer', roles: ['SUPER_ADMIN', 'TENANT_ADMIN'] },
       },
       {
-        path: 'api-keys',
-        name: 'ApiKeyManager',
-        component: () => import('@/views/api/ApiKeyManager.vue'),
-        meta: { title: 'API密钥管理', icon: 'Key', roles: ['SUPER_ADMIN', 'TENANT_ADMIN'] },
-      },
-      {
-        path: 'tenants',
-        name: 'ApiTenantManager',
-        component: () => import('@/views/api/TenantManager.vue'),
-        meta: { title: '租户管理', icon: 'OfficeBuilding', roles: ['SUPER_ADMIN'] },
-      },
-      {
         path: 'usage',
         name: 'UsageAnalytics',
         component: () => import('@/views/api/UsageAnalytics.vue'),
         meta: { title: '用量分析', icon: 'TrendCharts', roles: ['SUPER_ADMIN', 'TENANT_ADMIN'] },
-      },
-      {
-        path: 'health',
-        name: 'ServiceHealth',
-        component: () => import('@/views/api/ServiceHealth.vue'),
-        meta: { title: '服务健康', icon: 'FirstAidKit', roles: ['SUPER_ADMIN', 'TENANT_ADMIN'] },
       },
       {
         path: 'alerts',
@@ -225,6 +207,7 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
 ]
 
 const router = createRouter({

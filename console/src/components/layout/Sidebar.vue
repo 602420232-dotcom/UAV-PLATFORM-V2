@@ -87,10 +87,7 @@ const apiOpsMenuItems: MenuItem[] = [
     icon: 'Management',
     children: [
       { index: '/api-ops/dashboard', title: '运营仪表盘', icon: 'Odometer', menuName: 'api-ops-dashboard' },
-      { index: '/api-ops/api-keys', title: 'API Key 管理', icon: 'Key', menuName: 'api-keys-ops' },
-      { index: '/api-ops/tenants', title: '租户管理', icon: 'OfficeBuilding', menuName: 'tenants-ops' },
       { index: '/api-ops/usage', title: '用量分析', icon: 'DataAnalysis', menuName: 'usage' },
-      { index: '/api-ops/health', title: '服务健康', icon: 'Monitor', menuName: 'health' },
       { index: '/api-ops/alerts', title: '告警规则', icon: 'Bell', menuName: 'alerts' },
     ],
   },

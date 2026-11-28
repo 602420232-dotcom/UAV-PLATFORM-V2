@@ -21,24 +21,9 @@
             <span>运营仪表盘</span>
           </el-menu-item>
           
-          <el-menu-item index="/api-ops/api-keys">
-            <el-icon><Key /></el-icon>
-            <span>API密钥管理</span>
-          </el-menu-item>
-          
-          <el-menu-item index="/api-ops/tenants">
-            <el-icon><OfficeBuilding /></el-icon>
-            <span>租户管理</span>
-          </el-menu-item>
-          
           <el-menu-item index="/api-ops/usage">
             <el-icon><TrendCharts /></el-icon>
             <span>用量分析</span>
-          </el-menu-item>
-          
-          <el-menu-item index="/api-ops/health">
-            <el-icon><FirstAidKit /></el-icon>
-            <span>服务健康</span>
           </el-menu-item>
           
           <el-menu-item index="/api-ops/alerts">
