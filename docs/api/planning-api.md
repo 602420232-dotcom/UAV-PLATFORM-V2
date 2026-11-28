@@ -59,3 +59,13 @@ planning-api 将 `uavList/taskList` 转换为 VRPTW 入参后经 Kafka 发送：
 - 10 架 / 200 单：`balanceWeight=0.5` → 10 条路线、每架 20 单、4.1 s；
 - `balanceWeight=0` → spread 37；`balanceWeight=3` → spread 1（7 条路线，代价 +5.4%）。
 - 证据：`trae/docs/evidence/ch7/perf/v2_mission_10x200_balanced_20261128.json`、`v2_mission_balance_weight_compare_20261128.json`。
+
+## 任务语义（P6-6 补充）
+
+- 状态：`QUEUED → RUNNING → SUCCESS | FAILED`；`CANCELLED` 可发生在未完成阶段。
+- 失败原因：`errorMsg`（引擎校验失败、执行异常、超时）；**不要把失败当成功**，前端需显式展示。
+- 结果：`/mission` 的 `scheduleJson` 为引擎输出（`routes[].waypoints/load/cost`、`total_cost`、`vehicles_used`）。
+- 车队约束：`num_vehicles` 为硬上限；`balanceWeight` 控制负载均衡（0 关闭）。
+- 气象来源：规划请求当前不携带逐点气象覆盖，天气影响在引擎侧按参数/外部上下文处理；**任务结果不自动附带气象来源**。
+- 风险判定：`risk-api` 的评估与规划解耦；规划结果**不包含**适航/风险结论，需单独调用风险评估。
+- 超时/并发：服务端 Kafka 异步执行；并发能力见 `trae/docs/evidence/ch7/p6_concurrency_observability_20261129.md`。

@@ -200,6 +200,22 @@ deploy() {
     docker compose -f "$COMPOSE_FILE" up -d --no-deps --force-recreate console
     wait_for_service "uav-console" 60 || log_warn "console 启动超时"
 
+    # 2026-11-29 P6-5: 部署时拒绝默认凭据（admin/admin123）
+    log_info "检查默认管理员凭据..."
+    DEFAULT_LOGIN=$(curl -s -X POST http://localhost:3002/api/v1/auth/login \
+        -H "Content-Type: application/json" \
+        -d '{"username":"admin","password":"admin123"}' || true)
+    if echo "$DEFAULT_LOGIN" | grep -q '"success":true'; then
+        if [ "${ALLOW_DEFAULT_ADMIN:-0}" = "1" ]; then
+            log_warn "检测到默认凭据，但 ALLOW_DEFAULT_ADMIN=1 允许本次部署"
+        else
+            log_error "检测到默认凭据 admin/admin123，拒绝部署；请先轮换密码或显式设置 ALLOW_DEFAULT_ADMIN=1"
+            exit 1
+        fi
+    else
+        log_success "默认管理员凭据已禁用"
+    fi
+
     # 显示服务状态
     show_status
 

@@ -125,6 +125,7 @@ services:
     ports:
       - "8258:8088"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - SPRING_PROFILES_ACTIVE=docker
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -162,8 +163,9 @@ services:
         SERVICE_NAME: platform-api
     container_name: uav-platform-api
     ports:
-      - "8251:8081"
+      - "127.0.0.1:8251:8081"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_platform?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       - MYSQL_HOST=mysql
@@ -203,8 +205,9 @@ services:
         SERVICE_NAME: weather-api
     container_name: uav-weather-api
     ports:
-      - "8252:8082"
+      - "127.0.0.1:8252:8082"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
@@ -245,8 +248,9 @@ services:
         SERVICE_NAME: assimilation-api
     container_name: uav-assimilation-api
     ports:
-      - "8253:8083"
+      - "127.0.0.1:8253:8083"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_assimilation?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       - MYSQL_HOST=mysql
@@ -289,8 +293,9 @@ services:
         SERVICE_NAME: risk-api
     container_name: uav-risk-api
     ports:
-      - "8254:8084"
+      - "127.0.0.1:8254:8084"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
@@ -328,8 +333,9 @@ services:
         SERVICE_NAME: observation-api
     container_name: uav-observation-api
     ports:
-      - "8255:8085"
+      - "127.0.0.1:8255:8085"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_observation?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       - MYSQL_HOST=mysql
@@ -372,8 +378,9 @@ services:
         SERVICE_NAME: planning-api
     container_name: uav-planning-api
     ports:
-      - "8256:8086"
+      - "127.0.0.1:8256:8086"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_planning?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       - MYSQL_HOST=mysql
@@ -418,8 +425,9 @@ services:
         SERVICE_NAME: utm-api
     container_name: uav-utm-api
     ports:
-      - "8259:8087"
+      - "127.0.0.1:8259:8087"
     environment:
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - JAVA_TOOL_OPTIONS=-Duav.mock.enabled=false
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_utm?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true

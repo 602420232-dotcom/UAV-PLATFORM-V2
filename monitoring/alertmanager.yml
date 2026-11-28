@@ -20,37 +20,26 @@ global:
 
 # 路由树
 route:
-  receiver: 'default-webhook'
+  receiver: 'null'
   group_by: ['alertname', 'service']
-  group_wait: 30s
-  group_interval: 5m
-  repeat_interval: 4h
+  group_wait: 10s
+  group_interval: 2m
+  repeat_interval: 1h
 
-  # 子路由: 按严重级别分类
   routes:
-    # 紧急告警 (P0) - 服务宕机
-    - match:
-        severity: critical
-      receiver: 'critical-webhook'
+    # 只推关键告警与恢复通知（P6-4 验收）
+    - matchers:
+        - severity = "critical"
+      receiver: 'team-webhook'
       group_wait: 10s
       group_interval: 2m
       repeat_interval: 1h
-
-    # 警告 (P1) - 高延迟/高错误率
-    - match:
-        severity: warning
-      receiver: 'warning-webhook'
-      group_wait: 30s
-      group_interval: 5m
-      repeat_interval: 2h
-
-    # 通知 (P2) - 资源使用告警
-    - match:
-        severity: info
-      receiver: 'info-webhook'
-      group_wait: 1m
-      group_interval: 10m
-      repeat_interval: 4h
+    - matchers:
+        - severity = "warning"
+      receiver: 'null'
+    - matchers:
+        - severity = "info"
+      receiver: 'null'
 
 # 抑制规则
 inhibit_rules:
@@ -72,29 +61,12 @@ inhibit_rules:
 
 # 接收器配置
 receivers:
-  - name: 'default-webhook'
+  # 团队真实渠道占位：当前接本地测试接收器（host.docker.internal:19095）
+  # 生产替换为企业微信/钉钉/Slack 的 webhook URL。
+  - name: 'team-webhook'
     webhook_configs:
-      - url: 'http://notification-service:8080/alerts/default'
+      - url: 'http://alert-receiver:19095/alert'
         send_resolved: true
+        max_alerts: 10
 
-  - name: 'critical-webhook'
-    webhook_configs:
-      - url: 'http://notification-service:8080/alerts/critical'
-        send_resolved: true
-    # 后续可添加钉钉/企业微信通知
-    # wechat_configs:
-    #   - corp_id: '<corp_id>'
-    #     to_party: '<party_id>'
-    #     agent_id: '<agent_id>'
-    #     api_secret: '<api_secret>'
-    #     send_resolved: true
-
-  - name: 'warning-webhook'
-    webhook_configs:
-      - url: 'http://notification-service:8080/alerts/warning'
-        send_resolved: true
-
-  - name: 'info-webhook'
-    webhook_configs:
-      - url: 'http://notification-service:8080/alerts/info'
-        send_resolved: true
+  - name: 'null'
