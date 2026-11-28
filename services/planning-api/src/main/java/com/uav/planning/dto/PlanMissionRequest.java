@@ -1,6 +1,7 @@
 package com.uav.planning.dto;
 
 import jakarta.validation.constraints.NotEmpty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -27,5 +28,7 @@ public class PlanMissionRequest {
     private Map<String, Integer> priorities;
 
     /** 负载均衡惩罚权重（可选，默认 0.5；0=关闭均衡） */
+    @Schema(description = "负载均衡惩罚权重：0 关闭均衡；默认 0.5；越大越均衡（距离代价略增）",
+            example = "3.0", defaultValue = "0.5")
     private Double balanceWeight;
 }
