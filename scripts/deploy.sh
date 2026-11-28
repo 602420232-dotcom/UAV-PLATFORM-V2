@@ -159,6 +159,11 @@ deploy() {
     docker exec -i uav-mysql mysql --force -uroot -p"${MYSQL_ROOT_PASSWORD:-}" uav_platform < "$SCRIPT_DIR/patch-20261128-rbac.sql" 2>/dev/null || \
         log_warn "RBAC 补丁应用失败或已应用（可忽略重复列错误）"
 
+    # 2026-11-29 P6-5 阶段4：按注解角色补全端点授权（幂等）
+    log_info "应用端点授权 seed..."
+    docker exec -i uav-mysql mysql --force -uroot -p"${MYSQL_ROOT_PASSWORD:-}" uav_platform < "$SCRIPT_DIR/seed-rbac-endpoint-grants.sql" 2>/dev/null || \
+        log_warn "端点授权 seed 应用失败或已应用"
+
     # 2026-11-29 P6-5 阶段3：补齐端点权限键（幂等）
     log_info "应用阶段3权限键 seed..."
     docker exec -i uav-mysql mysql --force -uroot -p"${MYSQL_ROOT_PASSWORD:-}" uav_platform < "$SCRIPT_DIR/seed-rbac-phase3-perms.sql" 2>/dev/null || \

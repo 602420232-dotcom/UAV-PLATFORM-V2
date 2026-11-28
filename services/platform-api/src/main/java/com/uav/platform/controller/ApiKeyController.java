@@ -28,7 +28,7 @@ public class ApiKeyController {
     private final ApiKeyServiceImpl apiKeyService;
 
     @PostMapping
-    @PreAuthorize("@perm.has('api:v1:api-keys:POST') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:POST')")
     public Result<ApiKey> generate(@Valid @RequestBody GenerateApiKeyRequest request) {
         ApiKey apiKey = apiKeyService.generateApiKey(
                 request.getTenantId(),
@@ -40,33 +40,33 @@ public class ApiKeyController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("@perm.has('api:v1:api-keys:GET:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:GET:{id}')")
     public Result<ApiKey> getById(@PathVariable Long id) {
         return Result.success(apiKeyService.getById(id));
     }
 
     @GetMapping("/tenant/{tenantId}")
-    @PreAuthorize("@perm.has('api:v1:api-keys:GET:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:GET:{id}')")
     public Result<List<ApiKey>> listByTenant(@PathVariable Long tenantId) {
         return Result.success(apiKeyService.listByTenant(tenantId));
     }
 
     @PostMapping("/{id}/enable")
-    @PreAuthorize("@perm.has('api:v1:api-keys:GET:tenant:{tenantId}') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:GET:tenant:{tenantId}')")
     public Result<Void> enable(@PathVariable Long id) {
         apiKeyService.enableApiKey(id);
         return Result.success();
     }
 
     @PostMapping("/{id}/disable")
-    @PreAuthorize("@perm.has('api:v1:api-keys:POST:{id}:enable') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:POST:{id}:enable')")
     public Result<Void> disable(@PathVariable Long id) {
         apiKeyService.disableApiKey(id);
         return Result.success();
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("@perm.has('api:v1:api-keys:POST:{id}:disable') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:POST:{id}:disable')")
     public Result<Void> delete(@PathVariable Long id) {
         apiKeyService.removeApiKey(id);
         return Result.success();

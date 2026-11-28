@@ -53,7 +53,7 @@ public class SystemConfigController {
      * 切换演示模式（需要 SUPER_ADMIN 或 TENANT_ADMIN 角色）
      */
     @PutMapping("/demo-mode")
-    @PreAuthorize("@perm.has('api:v1:system:config:PUT:demo-mode') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:system:config:PUT:demo-mode')")
     public Result<Void> updateDemoMode(@RequestBody Map<String, Boolean> body) {
         Boolean enabled = body.get("enabled");
         if (enabled == null) {

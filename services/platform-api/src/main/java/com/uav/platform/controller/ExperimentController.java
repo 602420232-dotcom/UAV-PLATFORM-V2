@@ -42,7 +42,7 @@ public class ExperimentController {
      * 支持按 algorithm_name, status, date_range 筛选
      */
     @GetMapping
-    @PreAuthorize("@perm.has('api:v1:experiments:GET') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:GET')")
     public Result<Page<ExperimentVO>> list(ExperimentQueryRequest request) {
         Page<ExperimentVO> page = experimentService.listExperiments(request);
         return Result.success(page);
@@ -53,7 +53,7 @@ public class ExperimentController {
      * GET /api/v1/experiments/{id}
      */
     @GetMapping("/{id}")
-    @PreAuthorize("@perm.has('api:v1:experiments:GET:{id}') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:GET:{id}')")
     public Result<ExperimentVO> getById(@PathVariable Long id) {
         try {
             ExperimentVO vo = experimentService.getExperimentById(id);
@@ -68,7 +68,7 @@ public class ExperimentController {
      * POST /api/v1/experiments
      */
     @PostMapping
-    @PreAuthorize("@perm.has('api:v1:experiments:POST') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:POST')")
     public Result<ExperimentVO> create(@Valid @RequestBody ExperimentCreateRequest request) {
         ExperimentVO vo = experimentService.createExperiment(request);
         return Result.success(vo);
@@ -79,7 +79,7 @@ public class ExperimentController {
      * DELETE /api/v1/experiments/{id}
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("@perm.has('api:v1:experiments:DELETE:{id}') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:DELETE:{id}')")
     public Result<Void> delete(@PathVariable Long id) {
         try {
             experimentService.deleteExperiment(id);
@@ -94,7 +94,7 @@ public class ExperimentController {
      * POST /api/v1/experiments/{id}/snapshot
      */
     @PostMapping("/{id}/snapshot")
-    @PreAuthorize("@perm.has('api:v1:experiments:POST:{id}:snapshot') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:POST:{id}:snapshot')")
     public Result<ExperimentVO> createSnapshot(@PathVariable Long id) {
         try {
             ExperimentVO vo = experimentService.createSnapshot(id);
@@ -109,7 +109,7 @@ public class ExperimentController {
      * GET /api/v1/experiments/{id}/snapshot
      */
     @GetMapping("/{id}/snapshot")
-    @PreAuthorize("@perm.has('api:v1:experiments:GET:{id}:snapshot') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:GET:{id}:snapshot')")
     public Result<Map<String, Object>> getSnapshot(@PathVariable Long id) {
         try {
             Map<String, Object> snapshot = experimentService.getSnapshot(id);
@@ -126,7 +126,7 @@ public class ExperimentController {
      * POST /api/v1/experiments/{id}/restore
      */
     @PostMapping("/{id}/restore")
-    @PreAuthorize("@perm.has('api:v1:experiments:POST:{id}:restore') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:POST:{id}:restore')")
     public Result<Map<String, Object>> restoreFromSnapshot(@PathVariable Long id) {
         try {
             Map<String, Object> result = experimentService.restoreFromSnapshot(id);
@@ -144,7 +144,7 @@ public class ExperimentController {
      * 请求体: { "ids": [1, 2, 3] }
      */
     @PostMapping("/compare")
-    @PreAuthorize("@perm.has('api:v1:experiments:POST:compare') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:POST:compare')")
     public Result<ExperimentCompareResult> compare(@RequestBody Map<String, Object> body) {
         try {
             Object idsObj = body.get("ids");
@@ -177,7 +177,7 @@ public class ExperimentController {
      * GET /api/v1/experiments/{id}/report
      */
     @GetMapping("/{id}/report")
-    @PreAuthorize("@perm.has('api:v1:experiments:GET:{id}:report') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:GET:{id}:report')")
     public Result<Map<String, Object>> generateReport(
             @PathVariable Long id,
             @RequestParam(defaultValue = "json") String format) {
@@ -194,7 +194,7 @@ public class ExperimentController {
      * GET /api/v1/experiments/metrics/summary
      */
     @GetMapping("/metrics/summary")
-    @PreAuthorize("@perm.has('api:v1:experiments:GET:metrics:summary') or hasAnyRole('SUPER_ADMIN', 'TENANT_ADMIN', 'ALGORITHM_ADMIN')")
+    @PreAuthorize("@perm.has('api:v1:experiments:GET:metrics:summary')")
     public Result<ExperimentMetricsSummary> getMetricsSummary(
             @RequestParam(required = false) String algorithmName) {
         ExperimentMetricsSummary summary = experimentService.getMetricsSummary(algorithmName);

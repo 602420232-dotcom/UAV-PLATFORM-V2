@@ -25,7 +25,7 @@ public class UsageController {
     private final UsageService usageService;
 
     @GetMapping("/daily")
-    @PreAuthorize("@perm.has('api:v1:usage:GET:daily') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:usage:GET:daily')")
     public Result<List<Map<String, Object>>> dailyAggregation(
             @RequestParam @NotNull Long tenantId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -34,7 +34,7 @@ public class UsageController {
     }
 
     @GetMapping("/api-path")
-    @PreAuthorize("@perm.has('api:v1:usage:GET:api-path') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:usage:GET:api-path')")
     public Result<List<Map<String, Object>>> apiPathAggregation(
             @RequestParam @NotNull Long tenantId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,

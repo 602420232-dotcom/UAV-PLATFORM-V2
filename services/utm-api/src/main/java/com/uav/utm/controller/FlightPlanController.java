@@ -21,7 +21,7 @@ public class FlightPlanController {
     }
 
     @PostMapping
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST')")
     public Result<FlightPlan> submitPlan(@Valid @RequestBody SubmitFlightPlanRequest request) {
         FlightPlan plan = new FlightPlan();
         plan.setUavId(request.getUavId());
@@ -32,7 +32,7 @@ public class FlightPlanController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:GET:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:GET:{id}')")
     public Result<FlightPlan> getPlan(@PathVariable Long id) {
         return flightPlanService.getPlan(id)
                 .map(Result::success)
@@ -40,31 +40,31 @@ public class FlightPlanController {
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve')")
     public Result<FlightPlan> approvePlan(@PathVariable Long id) {
         return Result.success(flightPlanService.approvePlan(id));
     }
 
     @PostMapping("/{id}/reject")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve')")
     public Result<FlightPlan> rejectPlan(@PathVariable Long id) {
         return Result.success(flightPlanService.rejectPlan(id));
     }
 
     @PostMapping("/{id}/start")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:reject') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:reject')")
     public Result<FlightPlan> startFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.startFlight(id));
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:start') or hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:start')")
     public Result<FlightPlan> completeFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.completeFlight(id));
     }
 
     @GetMapping
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:complete') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:complete')")
     public Result<List<FlightPlan>> listPlans() {
         return Result.success(flightPlanService.listPlans());
     }
