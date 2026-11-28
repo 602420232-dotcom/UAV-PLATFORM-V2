@@ -49,7 +49,7 @@ public class RiskController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/assess")
-    @PreAuthorize("hasAuthority('risk:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<RiskAssessment> assess(@Valid @RequestBody RiskQueryRequest request) {
         RiskAssessment assessment = riskService.assessRisk(request);
         return Result.success(assessment);
@@ -95,7 +95,7 @@ public class RiskController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/history")
-    @PreAuthorize("hasAuthority('risk:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<List<RiskAssessment>> history(
             @Parameter(description = "租户 ID", example = "1")
             @RequestParam(required = false) Long tenantId,

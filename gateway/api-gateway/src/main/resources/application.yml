@@ -77,7 +77,7 @@ spring:
         - id: utm-api
           uri: http://utm-api:8087
           predicates:
-            - Path=/api/v1/utm/**, /api/v2/utm/**, /api/v1/flight/**, /api/v2/flight/**
+            - Path=/api/v1/utm/**, /api/v2/utm/**, /api/v1/flight/**, /api/v2/flight/**, /api/v1/airspaces/**, /api/v1/flight-plans/**, /api/v1/tracking/**
           filters:
             - StripPrefix=0
 

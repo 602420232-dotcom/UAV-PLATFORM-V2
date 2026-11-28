@@ -47,7 +47,7 @@ public class ObservationController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping
-    @PreAuthorize("hasAuthority('observation:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<ObservationTask> createTask(@Valid @RequestBody CreateObservationRequest request) {
         return Result.success(observationService.createTask(request));
     }
@@ -67,7 +67,7 @@ public class ObservationController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('observation:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<ObservationTask> getTask(
             @Parameter(description = "观测任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -91,7 +91,7 @@ public class ObservationController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping
-    @PreAuthorize("hasAuthority('observation:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<List<ObservationTask>> listTasks() {
         return Result.success(observationService.listTasks());
     }
@@ -112,7 +112,7 @@ public class ObservationController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('observation:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<ObservationTask> updateTaskStatus(
             @Parameter(description = "观测任务 ID", required = true, example = "1")
             @PathVariable Long id,

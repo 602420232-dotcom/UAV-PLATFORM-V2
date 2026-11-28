@@ -40,17 +40,9 @@ scrape_configs:
   # 端口使用Docker容器内部端口
   # ==========================================================
 
-  - job_name: 'api-gateway'
-    metrics_path: '/actuator/prometheus'
-    scrape_interval: 15s
-    static_configs:
-      - targets:
-          - 'uav-gateway:8088'
-        labels:
-          service: 'api-gateway'
-          language: 'java'
-          framework: 'spring-boot'
-
+  # 2026-11-28: 移除 api-gateway 抓取——网关自身 /actuator/prometheus 会被
+  # gateway 路由规则转发成 10s 慢请求，Prometheus 15s 抓取导致网关 OOM(137)。
+  # 网关指标改用其 management 端口或单独暴露后再纳入。
   - job_name: 'platform-api'
     metrics_path: '/actuator/prometheus'
     scrape_interval: 15s

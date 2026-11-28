@@ -21,7 +21,7 @@ public class FlightPlanController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('utm:flightplan:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> submitPlan(@Valid @RequestBody SubmitFlightPlanRequest request) {
         FlightPlan plan = new FlightPlan();
         plan.setUavId(request.getUavId());
@@ -32,7 +32,7 @@ public class FlightPlanController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('utm:flightplan:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<FlightPlan> getPlan(@PathVariable Long id) {
         return flightPlanService.getPlan(id)
                 .map(Result::success)
@@ -40,31 +40,31 @@ public class FlightPlanController {
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasAuthority('utm:flightplan:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> approvePlan(@PathVariable Long id) {
         return Result.success(flightPlanService.approvePlan(id));
     }
 
     @PostMapping("/{id}/reject")
-    @PreAuthorize("hasAuthority('utm:flightplan:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> rejectPlan(@PathVariable Long id) {
         return Result.success(flightPlanService.rejectPlan(id));
     }
 
     @PostMapping("/{id}/start")
-    @PreAuthorize("hasAuthority('utm:flightplan:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> startFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.startFlight(id));
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAuthority('utm:flightplan:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> completeFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.completeFlight(id));
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('utm:flightplan:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<List<FlightPlan>> listPlans() {
         return Result.success(flightPlanService.listPlans());
     }

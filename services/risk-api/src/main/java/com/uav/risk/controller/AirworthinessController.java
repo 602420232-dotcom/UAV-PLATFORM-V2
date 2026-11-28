@@ -30,7 +30,7 @@ public class AirworthinessController {
      * 全维度适航评估
      */
     @PostMapping("/assess")
-    @PreAuthorize("hasAuthority('risk:airworthiness:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<AirworthinessAssessment> assess(@Valid @RequestBody AirworthinessRequest request) {
         AirworthinessAssessment assessment = airworthinessService.assessAirworthiness(request);
         return Result.success(assessment);
@@ -40,7 +40,7 @@ public class AirworthinessController {
      * 获取适航标准
      */
     @GetMapping("/standards/{uavModel}")
-    @PreAuthorize("hasAuthority('risk:airworthiness:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<Map<String, Object>> standards(@PathVariable String uavModel) {
         Map<String, Object> standard = airworthinessService.getAirworthinessStandard(uavModel);
         return Result.success(standard);

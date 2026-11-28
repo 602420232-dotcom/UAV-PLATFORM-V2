@@ -33,7 +33,7 @@ public class GprPostprocessController {
      * @return 均值场 + 方差场 + 置信区间
      */
     @PostMapping("/gpr-postprocess")
-    @PreAuthorize("hasAuthority('assimilation:gpr:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<GprPostprocessResponse> gprPostprocess(
             @Valid @RequestBody GprPostprocessRequest request) {
         GprPostprocessResponse response = gprPostprocessService.postprocess(request);
@@ -50,7 +50,7 @@ public class GprPostprocessController {
      * @return 不确定性分布 + 置信度统计
      */
     @GetMapping("/gpr/uncertainty")
-    @PreAuthorize("hasAuthority('assimilation:gpr:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<GprUncertaintyResponse> queryUncertainty(
             @RequestParam("region") String region,
             @RequestParam("time") String time) {

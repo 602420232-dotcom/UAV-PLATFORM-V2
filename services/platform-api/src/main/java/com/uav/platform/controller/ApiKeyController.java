@@ -28,7 +28,7 @@ public class ApiKeyController {
     private final ApiKeyServiceImpl apiKeyService;
 
     @PostMapping
-    @PreAuthorize("hasAuthority('platform:apikey:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<ApiKey> generate(@Valid @RequestBody GenerateApiKeyRequest request) {
         ApiKey apiKey = apiKeyService.generateApiKey(
                 request.getTenantId(),
@@ -40,33 +40,33 @@ public class ApiKeyController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('platform:apikey:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<ApiKey> getById(@PathVariable Long id) {
         return Result.success(apiKeyService.getById(id));
     }
 
     @GetMapping("/tenant/{tenantId}")
-    @PreAuthorize("hasAuthority('platform:apikey:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<List<ApiKey>> listByTenant(@PathVariable Long tenantId) {
         return Result.success(apiKeyService.listByTenant(tenantId));
     }
 
     @PostMapping("/{id}/enable")
-    @PreAuthorize("hasAuthority('platform:apikey:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> enable(@PathVariable Long id) {
         apiKeyService.enableApiKey(id);
         return Result.success();
     }
 
     @PostMapping("/{id}/disable")
-    @PreAuthorize("hasAuthority('platform:apikey:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> disable(@PathVariable Long id) {
         apiKeyService.disableApiKey(id);
         return Result.success();
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('platform:apikey:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> delete(@PathVariable Long id) {
         apiKeyService.removeApiKey(id);
         return Result.success();

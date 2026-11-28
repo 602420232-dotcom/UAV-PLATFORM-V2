@@ -20,19 +20,19 @@ public class AirspaceController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('utm:airspace:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<List<Airspace>> getAirspaces() {
         return Result.success(airspaceService.getAirspaces());
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('utm:airspace:write')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
     public Result<Airspace> createAirspace(@Valid @RequestBody Airspace airspace) {
         return Result.success(airspaceService.createDynamicAirspace(airspace));
     }
 
     @GetMapping("/check")
-    @PreAuthorize("hasAuthority('utm:airspace:read')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
     public Result<Boolean> checkAirspaceRestriction(@RequestParam Double lon,
                                                      @RequestParam Double lat,
                                                      @RequestParam Double altitude) {
