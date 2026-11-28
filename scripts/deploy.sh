@@ -76,15 +76,14 @@ build_java_services() {
         log_info "构建镜像: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
 
         if [ "$service" = "api-gateway" ]; then
+            # 使用预构建 jar（避免构建镜像内 Maven 缺失/网络问题）
             docker build -t "$IMAGE_REGISTRY/$service:$IMAGE_TAG" \
-                -f gateway/api-gateway/Dockerfile . \
-                --build-arg SERVICE_NAME="$service" \
-                --build-arg SERVICE_DIR="gateway/api-gateway"
+                -f gateway/Dockerfile.simple .
         else
             docker build -t "$IMAGE_REGISTRY/$service:$IMAGE_TAG" \
-                -f services/$service/Dockerfile . \
-                --build-arg SERVICE_NAME="$service" \
-                --build-arg SERVICE_DIR="services/$service"
+                -f Dockerfile.jre . \
+                --build-arg JAR_FILE="services/$service/target/$service-2.0.0.jar" \
+                --build-arg SERVICE_NAME="$service"
         fi
 
         log_success "镜像构建完成: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
@@ -186,6 +185,11 @@ deploy() {
     for service in "${services[@]}"; do
         wait_for_service "$service" 120 || log_warn "服务 $service 启动超时"
     done
+
+    # 2026-11-29: gateway 重建后必须刷新 console，否则 nginx 缓存旧网关 IP（登录 502）
+    log_info "刷新前端控制台（刷新 nginx 上游 DNS 缓存）..."
+    docker compose -f "$COMPOSE_FILE" up -d --no-deps --force-recreate console
+    wait_for_service "uav-console" 60 || log_warn "console 启动超时"
 
     # 显示服务状态
     show_status
