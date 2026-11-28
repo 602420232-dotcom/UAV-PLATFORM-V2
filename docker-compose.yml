@@ -101,6 +101,9 @@ services:
     container_name: uav-zookeeper
     environment:
       - ZOOKEEPER_CLIENT_PORT=2181
+    # ★ 2026-11-28：补宿主端口映射（仅本机回环，避免对外暴露）
+    ports:
+      - "127.0.0.1:2181:2181"
     networks:
       - uav-net
 
