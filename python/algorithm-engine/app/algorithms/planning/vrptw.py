@@ -51,6 +51,7 @@ class VRPTWPlanner:
         capacity = self.params.get("capacity", 10.0)
         num_vehicles = self.params.get("num_vehicles", 5)
         speed = self.params.get("speed", 1.0)
+        balance_weight = float(self.params.get("balance_weight", 0.5))
 
         if not waypoints:
             return {
@@ -107,7 +108,7 @@ class VRPTWPlanner:
         # --- 车队上限强制归并（num_vehicles 严格约束）---
         routes = self._enforce_fleet_limit(
             routes, num_vehicles, combined_matrix, time_matrix, demands,
-            capacity, earliest, latest, service_time,
+            capacity, earliest, latest, service_time, balance_weight,
         )
 
         # --- 2-opt local search ---
@@ -241,7 +242,7 @@ class VRPTWPlanner:
 
     def _enforce_fleet_limit(
         self, routes, num_vehicles, cost_matrix, time_matrix, demands,
-        capacity, earliest, latest, service_time,
+        capacity, earliest, latest, service_time, balance_weight=0.5,
     ):
         """把路线数压到 num_vehicles 以内（硬约束）。
 
@@ -254,6 +255,7 @@ class VRPTWPlanner:
             return routes
 
         total_demand = sum(float(demands[c]) for r in routes for c in r)
+        target_load = total_demand / k
         eff_cap = max(float(capacity), total_demand / k)
         if eff_cap > float(capacity) + 1e-9:
             logger.warning(
@@ -282,6 +284,10 @@ class VRPTWPlanner:
                             - self._route_cost(ra, cost_matrix)
                             - self._route_cost(rb, cost_matrix)
                         )
+                        # 负载均衡惩罚：偏离目标负载越远，代价越高
+                        load_merged = sum(float(demands[c]) for c in cand)
+                        imbalance = (load_merged - target_load) / max(target_load, 1e-9)
+                        delta += balance_weight * imbalance * imbalance
                         if best is None or delta < best[0]:
                             best = (delta, a, b, cand)
             if best is None:
@@ -293,6 +299,11 @@ class VRPTWPlanner:
         if len(routes) > k:
             routes = self._balanced_repack(routes, k, eff_cap, demands, earliest)
 
+        # 负载再均衡：重载路线逐点/逐对移到轻载路线
+        routes = self._rebalance_loads(
+            routes, k, eff_cap, demands, cost_matrix, time_matrix,
+            earliest, latest, service_time,
+        )
         return routes
 
     def _balanced_repack(self, routes, k, eff_cap, demands, earliest):
@@ -314,6 +325,85 @@ class VRPTWPlanner:
                 chunks[i + 1].insert(0, chunks[i].pop())
         chunks = [c for c in chunks if c]
         return chunks
+
+    def _rebalance_loads(
+        self, routes, k, eff_cap, demands, cost_matrix, time_matrix,
+        earliest, latest, service_time,
+    ):
+        """在保持路线数不变的前提下，把重载路线上的点挪到轻载路线，压小负载极差。"""
+        routes = [list(r) for r in routes]
+        if not routes:
+            return routes
+
+        def load(route):
+            return sum(float(demands[c]) for c in route)
+
+        def feasible(route):
+            if load(route) > eff_cap + 1e-9:
+                return False
+            return self._check_route_feasibility(
+                route, time_matrix, earliest, latest, service_time,
+            )
+
+        def best_insert(route, customer):
+            best = None
+            for pos in range(len(route) + 1):
+                cand = route[:pos] + [customer] + route[pos:]
+                if not feasible(cand):
+                    continue
+                cost = self._route_cost(cand, cost_matrix) - self._route_cost(route, cost_matrix)
+                if best is None or cost < best[0]:
+                    best = (cost, cand)
+            return best[1] if best else None
+
+        for _ in range(len(routes) * 200):
+            loads = [load(r) for r in routes]
+            hi = max(range(len(routes)), key=lambda i: loads[i])
+            lo = min(range(len(routes)), key=lambda i: loads[i])
+            if hi == lo or loads[hi] - loads[lo] <= 1.0:
+                break
+
+            moved = False
+            # 1) 移点：从重载路线挑"插入轻载后代价最小"的点
+            for c in list(routes[hi]):
+                reduced = [x for x in routes[hi] if x != c]
+                if not reduced or not feasible(reduced):
+                    continue
+                cand_lo = best_insert(routes[lo], c)
+                if cand_lo is None:
+                    continue
+                if load(cand_lo) > eff_cap + 1e-9:
+                    continue
+                # 极差必须变小才接受
+                if max(loads[hi] - float(demands[c]), load(cand_lo)) >= loads[hi]:
+                    continue
+                routes[hi] = reduced
+                routes[lo] = cand_lo
+                moved = True
+                break
+            if moved:
+                continue
+
+            # 2) 换点：hi 的一个点换 lo 的一个点，极差变小即接受
+            for c in list(routes[hi]):
+                for d in list(routes[lo]):
+                    if abs(float(demands[c]) - float(demands[d])) < 1e-9:
+                        continue
+                    new_hi = [x for x in routes[hi] if x != c] + [d]
+                    new_lo = [x for x in routes[lo] if x != d] + [c]
+                    if not feasible(new_hi) or not feasible(new_lo):
+                        continue
+                    new_loads = [load(new_hi), load(new_lo)]
+                    if max(new_loads) - min(new_loads) < loads[hi] - loads[lo]:
+                        routes[hi], routes[lo] = new_hi, new_lo
+                        moved = True
+                        break
+                if moved:
+                    break
+            if not moved:
+                break
+
+        return routes
 
     def _check_route_feasibility(
         self, route, time_matrix, earliest, latest, service_time,
