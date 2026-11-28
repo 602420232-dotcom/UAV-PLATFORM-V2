@@ -265,7 +265,12 @@ case "${1:-}" in
         show_status
         ;;
     *)
-        build_all
+        # 2026-11-29: 支持 SKIP_BUILD=1 复用已有镜像（镜像构建失败的离线环境）
+        if [ "${SKIP_BUILD:-0}" = "1" ]; then
+            log_warn "SKIP_BUILD=1，跳过镜像构建，直接部署已有镜像"
+        else
+            build_all
+        fi
         deploy
         ;;
 esac
