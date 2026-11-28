@@ -47,6 +47,7 @@ public class JwtService {
 
     private static final String CLAIM_TOKEN_TYPE = "token_type";
     private static final String CLAIM_ROLES = "roles";
+    private static final String CLAIM_PERMISSIONS = "permissions";
     private static final String TOKEN_TYPE_ACCESS = "access";
     private static final String TOKEN_TYPE_REFRESH = "refresh";
 
@@ -119,6 +120,17 @@ public class JwtService {
     public String generateToken(String username, List<String> roles) {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put(CLAIM_ROLES, roles);
+        return generateToken(extraClaims, username);
+    }
+
+    /**
+     * 生成携带角色 + 权限（资源键）的 JWT。权限迁移阶段 1：
+     * roles 保留（兼容旧校验），permissions 为 sys_permission.resource_key 列表。
+     */
+    public String generateToken(String username, List<String> roles, List<String> permissions) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put(CLAIM_ROLES, roles);
+        extraClaims.put(CLAIM_PERMISSIONS, permissions == null ? List.of() : permissions);
         return generateToken(extraClaims, username);
     }
 
@@ -281,6 +293,11 @@ public class JwtService {
      * @return 角色列表
      */
     @SuppressWarnings("unchecked")
+    public List<String> extractPermissions(String token) {
+        final Claims claims = extractAllClaims(token);
+        return claims.get(CLAIM_PERMISSIONS, List.class);
+    }
+
     public List<String> extractRoles(String token) {
         try {
             Claims claims = extractAllClaims(token);

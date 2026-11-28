@@ -114,36 +114,32 @@ groups:
           summary: "JVM 堆内存即将耗尽: {{ $labels.job }}"
           description: "服务 {{ $labels.job }} 的 JVM 堆内存使用率超过 95%，即将 OOM，当前值: {{ $value | printf \"%.1f\" }}%。"
 
-      # JVM GC 暂停时间 > 1s
+      # JVM 单次 GC 暂停 > 0.5s（基于 max gauge，避免 sum/count 除零误报）
       - alert: JVMGCPauseTooLong
         expr: |
-          rate(jvm_gc_pause_seconds_sum{job=~"api-gateway|platform-api|weather-api|assimilation-api|risk-api|observation-api|planning-api|utm-api"}[5m])
-          /
-          rate(jvm_gc_pause_seconds_count{job=~"api-gateway|platform-api|weather-api|assimilation-api|risk-api|observation-api|planning-api|utm-api"}[5m])
-          > 1
+          max by (job) (jvm_gc_pause_seconds_max{job=~"api-gateway|platform-api|weather-api|assimilation-api|risk-api|observation-api|planning-api|utm-api"})
+          > 0.5
         for: 5m
         labels:
           severity: warning
           category: jvm
         annotations:
           summary: "JVM GC 暂停时间过长: {{ $labels.job }}"
-          description: "服务 {{ $labels.job }} 的平均 GC 暂停时间超过 1s，当前值: {{ $value | printf \"%.3f\" }}s。"
+          description: "服务 {{ $labels.job }} 的单次 GC 暂停超过 0.5s，当前值: {{ $value | printf \"%.3f\" }}s。"
           runbook_url: "https://wiki.uav-platform.local/runbook/jvm-gc-pause"
 
-      # JVM GC 暂停时间 > 5s (严重)
+      # JVM 单次 GC 暂停 > 2s (严重)
       - alert: JVMGCPauseCritical
         expr: |
-          rate(jvm_gc_pause_seconds_sum{job=~"api-gateway|platform-api|weather-api|assimilation-api|risk-api|observation-api|planning-api|utm-api"}[5m])
-          /
-          rate(jvm_gc_pause_seconds_count{job=~"api-gateway|platform-api|weather-api|assimilation-api|risk-api|observation-api|planning-api|utm-api"}[5m])
-          > 5
+          max by (job) (jvm_gc_pause_seconds_max{job=~"api-gateway|platform-api|weather-api|assimilation-api|risk-api|observation-api|planning-api|utm-api"})
+          > 2
         for: 2m
         labels:
           severity: critical
           category: jvm
         annotations:
           summary: "JVM GC 暂停时间严重: {{ $labels.job }}"
-          description: "服务 {{ $labels.job }} 的平均 GC 暂停时间超过 5s，应用可能已无响应。"
+          description: "服务 {{ $labels.job }} 的单次 GC 暂停超过 2s，应用可能已无响应。"
 
   # ==========================================================
   # 组 4: Kafka 消费者延迟告警

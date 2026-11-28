@@ -72,7 +72,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/mission")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:planning:POST:mission') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<PlanningTask> planMission(@Valid @RequestBody PlanMissionRequest request) {
         return Result.success(planningService.submitMissionPlanning(request));
     }
@@ -92,7 +92,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<PlanningTask> getTask(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -118,7 +118,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks/{id}/result")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<PathResult> getPathResult(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -144,7 +144,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks/{id}/mission")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<MissionPlan> getMissionPlan(
             @Parameter(description = "任务 ID", required = true, example = "1")
             @PathVariable Long id) {
@@ -168,7 +168,7 @@ public class PlanningController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/tasks")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:planning:GET:tasks') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<PlanningTask>> listTasks() {
         return Result.success(planningService.listTasks());
     }

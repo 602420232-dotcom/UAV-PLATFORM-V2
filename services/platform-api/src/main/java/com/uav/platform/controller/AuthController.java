@@ -101,7 +101,21 @@ public class AuthController {
         } else {
             roles = roleCode != null ? Arrays.asList(roleCode) : Arrays.asList("USER");
         }
-        String token = jwtService.generateToken(username, roles);
+        // P6-5 迁移：加载角色对应权限（sys_permission.resource_key），写入 JWT permissions claim
+        java.util.List<String> permissions = new java.util.ArrayList<>();
+        if ("SUPER_ADMIN".equals(roleCode)) {
+            permissions.addAll(jdbcTemplate.queryForList(
+                    "SELECT resource_key FROM sys_permission", String.class));
+        } else {
+            String permSql = "SELECT DISTINCT p.resource_key FROM sys_permission p " +
+                    "JOIN sys_role_permission rp ON p.id = rp.permission_id " +
+                    "JOIN sys_role r ON rp.role_id = r.id WHERE r.role_code = ?";
+            for (String role : roles) {
+                permissions.addAll(jdbcTemplate.queryForList(permSql, String.class, role));
+            }
+        }
+        permissions = permissions.stream().distinct().collect(java.util.stream.Collectors.toList());
+        String token = jwtService.generateToken(username, roles, permissions);
         String refreshToken = jwtService.generateRefreshToken(username);
 
         log.info("登录成功: username={}, role={}", username, user.get("roleCode"));

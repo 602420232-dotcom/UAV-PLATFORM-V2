@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -74,16 +75,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
                 // 从Token中提取角色
                 List<String> roles = jwtService.extractRoles(jwt);
-                List<SimpleGrantedAuthority> authorities;
+                List<String> permissions = jwtService.extractPermissions(jwt);
+                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
                 if (roles != null && !roles.isEmpty()) {
-                    authorities = roles.stream()
+                    authorities.addAll(roles.stream()
                             .map(role -> role.startsWith("ROLE_") ? role : "ROLE_" + role)
                             .map(SimpleGrantedAuthority::new)
-                            .collect(Collectors.toList());
-                } else {
-                    authorities = Collections.singletonList(
-                            new SimpleGrantedAuthority("ROLE_USER")
-                    );
+                            .collect(Collectors.toList()));
+                }
+                // P6-5 迁移：权限以 resource_key 形式加入 authorities（如 api:v1:planning:POST:mission）
+                if (permissions != null && !permissions.isEmpty()) {
+                    permissions.forEach(perm -> authorities.add(new SimpleGrantedAuthority(perm)));
+                }
+                if (authorities.isEmpty()) {
+                    authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
                 }
 
                 UserDetails userDetails = User.builder()
