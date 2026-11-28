@@ -146,3 +146,8 @@ scrape_configs:
           service: 'algorithm-engine'
           language: 'python'
           framework: 'fastapi'
+
+  # P6-4：抓取 Alertmanager 自身指标，用于投递失败自监控
+  - job_name: 'alertmanager'
+    static_configs:
+      - targets: ['alertmanager:9093']

@@ -248,3 +248,19 @@ groups:
           summary: "容器频繁重启: {{ $labels.name }}"
           description: "容器 {{ $labels.name }} 在过去 1 小时内重启超过 3 次。"
           runbook_url: "https://wiki.uav-platform.local/runbook/container-restarts"
+
+  # ==========================================================
+  # 组: 告警投递自监控（P6-4）
+  # ==========================================================
+  - name: alertmanager_self_monitoring
+    rules:
+      - alert: AlertmanagerNotificationFailing
+        expr: increase(alertmanager_notification_requests_failed_total{integration="webhook"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          category: observability
+        annotations:
+          summary: "告警通知投递失败（webhook）"
+          description: "过去 5 分钟 Alertmanager 对 webhook 的通知请求失败次数 > 0，请检查接收器/网络。"
+          runbook_url: "https://wiki.uav-platform.local/runbook/alertmanager-delivery"
