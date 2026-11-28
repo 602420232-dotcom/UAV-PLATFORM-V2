@@ -27,13 +27,13 @@ public class UavTrackingController {
     }
 
     @PostMapping("/positions")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:tracking:POST:positions') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<UavPosition> reportPosition(@Valid @RequestBody UavPositionReport report) {
         return Result.success(uavTrackingService.reportPosition(report));
     }
 
     @GetMapping("/uavs/{uavId}/position")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:tracking:POST:positions') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<UavPosition> getCurrentPosition(@PathVariable String uavId) {
         return uavTrackingService.getCurrentPosition(uavId)
                 .map(Result::success)
@@ -41,13 +41,13 @@ public class UavTrackingController {
     }
 
     @GetMapping("/uavs/{uavId}/history")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:tracking:GET:uavs:{uavId}:history') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<UavPosition>> getTrackHistory(@PathVariable String uavId) {
         return Result.success(uavTrackingService.getTrackHistory(uavId));
     }
 
     @PostMapping("/conflicts/check")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:tracking:GET:uavs:{uavId}:history') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<List<ConflictAlert>> checkConflicts(@Valid @RequestBody ConflictCheckRequest request) {
         return Result.success(uavTrackingService.checkConflicts(request.getUavId()));
     }
@@ -61,7 +61,7 @@ public class UavTrackingController {
      * @return 订阅的频道集合
      */
     @GetMapping("/ws/subscriptions")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:tracking:GET:ws:subscriptions') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<Set<String>> getSubscriptions(@RequestParam String sessionId) {
         Set<String> subscriptions = subscriptionManager.getSubscriptionsById(sessionId);
         return Result.success(subscriptions);

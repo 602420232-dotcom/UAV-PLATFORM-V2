@@ -40,13 +40,13 @@ public class ApiKeyController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:GET:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<ApiKey> getById(@PathVariable Long id) {
         return Result.success(apiKeyService.getById(id));
     }
 
     @GetMapping("/tenant/{tenantId}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:GET:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<ApiKey>> listByTenant(@PathVariable Long tenantId) {
         return Result.success(apiKeyService.listByTenant(tenantId));
     }
@@ -59,14 +59,14 @@ public class ApiKeyController {
     }
 
     @PostMapping("/{id}/disable")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:POST:{id}:enable') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> disable(@PathVariable Long id) {
         apiKeyService.disableApiKey(id);
         return Result.success();
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:api-keys:POST:{id}:disable') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> delete(@PathVariable Long id) {
         apiKeyService.removeApiKey(id);
         return Result.success();

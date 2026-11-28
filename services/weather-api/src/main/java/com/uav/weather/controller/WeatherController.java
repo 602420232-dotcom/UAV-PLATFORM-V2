@@ -57,7 +57,7 @@ public class WeatherController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/point")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:weather:POST:point') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<WeatherGrid> queryPoint(@Valid @RequestBody WeatherQueryRequest request) {
         return Result.success(weatherService.queryPoint(request));
     }
@@ -85,7 +85,7 @@ public class WeatherController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @GetMapping("/region")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:weather:GET:region') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<WeatherGrid>> queryRegion(
             @Parameter(description = "最小经度", required = true, example = "116.0")
             @RequestParam double minLon,
@@ -123,7 +123,7 @@ public class WeatherController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/wind-profile")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:weather:POST:wind-profile') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<WindProfile> queryWindProfile(@Valid @RequestBody WindProfileQueryRequest request) {
         return Result.success(weatherService.queryWindProfile(request));
     }
@@ -146,7 +146,7 @@ public class WeatherController {
         @ApiResponse(responseCode = "403", description = "无权限"),
     })
     @PostMapping("/fusion")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:weather:POST:fusion') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<WeatherGrid> queryFusion(@Valid @RequestBody WeatherQueryRequest request) {
         return Result.success(weatherService.queryFusion(request));
     }

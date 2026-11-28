@@ -32,7 +32,7 @@ public class FlightPlanController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:GET:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<FlightPlan> getPlan(@PathVariable Long id) {
         return flightPlanService.getPlan(id)
                 .map(Result::success)
@@ -40,31 +40,31 @@ public class FlightPlanController {
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> approvePlan(@PathVariable Long id) {
         return Result.success(flightPlanService.approvePlan(id));
     }
 
     @PostMapping("/{id}/reject")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> rejectPlan(@PathVariable Long id) {
         return Result.success(flightPlanService.rejectPlan(id));
     }
 
     @PostMapping("/{id}/start")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:reject') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> startFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.startFlight(id));
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:start') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<FlightPlan> completeFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.completeFlight(id));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:complete') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<FlightPlan>> listPlans() {
         return Result.success(flightPlanService.listPlans());
     }

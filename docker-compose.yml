@@ -49,6 +49,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
       - ./scripts/patch-20261128-rbac.sql:/docker-entrypoint-initdb.d/patch-20261128-rbac.sql
+      - ./scripts/seed-observer-perms.sql:/docker-entrypoint-initdb.d/seed-observer-perms.sql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD || mysqladmin ping -h localhost -u nacos -p$$MYSQL_PASSWORD"]
       interval: 5s

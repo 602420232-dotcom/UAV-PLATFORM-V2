@@ -26,7 +26,7 @@ public class ConflictAlertController {
     private final UavTrackingService uavTrackingService;
 
     @GetMapping("/conflict-alerts")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     @Operation(summary = "冲突告警列表", description = "按状态与条数查询冲突告警，默认 ACTIVE、50 条")
     public Result<List<ConflictAlert>> listAlerts(
             @RequestParam(required = false) String status,

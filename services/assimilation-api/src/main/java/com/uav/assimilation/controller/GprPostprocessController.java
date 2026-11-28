@@ -50,7 +50,7 @@ public class GprPostprocessController {
      * @return 不确定性分布 + 置信度统计
      */
     @GetMapping("/gpr/uncertainty")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<GprUncertaintyResponse> queryUncertainty(
             @RequestParam("region") String region,
             @RequestParam("time") String time) {

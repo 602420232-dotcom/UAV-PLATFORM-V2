@@ -35,7 +35,7 @@ public class AssimilationController {
      * 查询任务状态
      */
     @GetMapping("/tasks/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:assimilation:GET:tasks:{id}') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<AssimilationTask> getTaskStatus(@PathVariable("id") Long id) {
         return assimilationService.getTaskStatus(id);
     }
@@ -44,7 +44,7 @@ public class AssimilationController {
      * 查询任务结果
      */
     @GetMapping("/tasks/{id}/result")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:assimilation:GET:tasks:{id}:result') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<AssimilationResult> getTaskResult(@PathVariable("id") Long id) {
         return assimilationService.getTaskResult(id);
     }
@@ -53,7 +53,7 @@ public class AssimilationController {
      * 查询任务列表
      */
     @GetMapping("/tasks")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("@perm.has('api:v1:assimilation:GET:tasks') or hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<?> listTasks(TaskQueryRequest request) {
         return assimilationService.listTasks(request);
     }
@@ -62,7 +62,7 @@ public class AssimilationController {
      * 取消任务
      */
     @PostMapping("/tasks/{id}/cancel")
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:assimilation:POST:tasks:{id}:cancel') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<Void> cancelTask(@PathVariable("id") Long id) {
         return assimilationService.cancelTask(id);
     }

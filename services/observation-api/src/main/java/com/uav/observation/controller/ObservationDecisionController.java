@@ -28,7 +28,7 @@ public class ObservationDecisionController {
      * 做出观测决策
      */
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    @PreAuthorize("@perm.has('api:v1:observation:decisions:GET:{id}') or hasAnyRole('ADMIN','OPERATOR')")
     public Result<ObservationDecision> makeDecision(@Valid @RequestBody ObservationDecisionRequest request) {
         return Result.success(observationDecisionService.makeDecision(request));
     }
@@ -49,7 +49,7 @@ public class ObservationDecisionController {
      * 获取决策历史
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER')")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR','VIEWER','OBSERVER')")
     public Result<List<ObservationDecision>> getDecisionHistory() {
         return Result.success(observationDecisionService.getDecisionHistory());
     }
