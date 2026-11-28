@@ -23,8 +23,15 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 COMPOSE_FILE="$PROJECT_DIR/docker-compose.yml"
-IMAGE_REGISTRY="${IMAGE_REGISTRY:-ghcr.io/uav-platform}"
+# 本地镜像名必须与 docker-compose 默认一致：<project>-<service>
+COMPOSE_PROJECT="${COMPOSE_PROJECT:-uav-platform-v2}"
 IMAGE_TAG="${IMAGE_TAG:-latest}"
+# --push 时使用的远端仓库前缀（不改变本地 compose 使用的镜像名）
+PUSH_REGISTRY="${PUSH_REGISTRY:-ghcr.io/uav-platform}"
+
+local_image() {
+    echo "${COMPOSE_PROJECT}-$1:${IMAGE_TAG}"
+}
 
 # 服务列表
 JAVA_SERVICES=(
@@ -73,20 +80,20 @@ build_java_services() {
     mvn package -DskipTests -q
 
     for service in "${JAVA_SERVICES[@]}"; do
-        log_info "构建镜像: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
+        log_info "构建镜像: $(local_image "$service")"
 
         if [ "$service" = "api-gateway" ]; then
             # 使用预构建 jar（避免构建镜像内 Maven 缺失/网络问题）
-            docker build -t "$IMAGE_REGISTRY/$service:$IMAGE_TAG" \
+            docker build -t "$(local_image "$service")" \
                 -f gateway/Dockerfile.simple .
         else
-            docker build -t "$IMAGE_REGISTRY/$service:$IMAGE_TAG" \
+            docker build -t "$(local_image "$service")" \
                 -f Dockerfile.jre . \
                 --build-arg JAR_FILE="services/$service/target/$service-2.0.0.jar" \
                 --build-arg SERVICE_NAME="$service"
         fi
 
-        log_success "镜像构建完成: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
+        log_success "镜像构建完成: $(local_image "$service")"
     done
 }
 
@@ -95,19 +102,19 @@ build_python_services() {
     cd "$PROJECT_DIR"
 
     for service in "${PYTHON_SERVICES[@]}"; do
-        log_info "构建镜像: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
-        docker build -t "$IMAGE_REGISTRY/$service:$IMAGE_TAG" \
+        log_info "构建镜像: $(local_image "$service")"
+        docker build -t "$(local_image "$service")" \
             -f python/$service/Dockerfile python/$service/
-        log_success "镜像构建完成: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
+        log_success "镜像构建完成: $(local_image "$service")"
     done
 }
 
 build_frontend() {
     log_info "开始构建前端控制台..."
     cd "$PROJECT_DIR"
-    docker build -t "$IMAGE_REGISTRY/console:$IMAGE_TAG" \
+    docker build -t "$(local_image console)" \
         -f console/Dockerfile console/
-    log_success "镜像构建完成: $IMAGE_REGISTRY/console:$IMAGE_TAG"
+    log_success "镜像构建完成: $(local_image console)"
 }
 
 build_all() {
@@ -124,8 +131,10 @@ build_all() {
 push_images() {
     log_info "========== 开始推送镜像到仓库 =========="
     for service in "${ALL_SERVICES[@]}"; do
-        log_info "推送镜像: $IMAGE_REGISTRY/$service:$IMAGE_TAG"
-        docker push "$IMAGE_REGISTRY/$service:$IMAGE_TAG" || log_warn "推送失败: $service"
+        local src; src="$(local_image "$service")"
+        local dst="$PUSH_REGISTRY/$service:$IMAGE_TAG"
+        log_info "推送镜像: $src -> $dst"
+        docker tag "$src" "$dst" && docker push "$dst" || log_warn "推送失败: $service"
     done
     log_success "========== 镜像推送完成 =========="
 }
