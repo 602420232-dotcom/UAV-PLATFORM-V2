@@ -146,7 +146,15 @@ async function loadRoles() {
       ] as Role[]
       return
     }
-    roles.value = await roleApi.list()
+    const rawRoles = (await roleApi.list()) as any[]
+    roles.value = (rawRoles ?? []).map((r: any) => ({
+      id: r.id,
+      code: r.role_code ?? r.code ?? '',
+      name: r.role_name ?? r.name ?? '',
+      description: r.description ?? '',
+      permissions: Array.isArray(r.permissions) ? r.permissions : [],
+      userCount: r.userCount,
+    })) as Role[]
   } catch {
     // 错误已在拦截器中处理
   } finally {
@@ -156,7 +164,12 @@ async function loadRoles() {
 
 async function loadPermissions() {
   try {
-    allPermissions.value = await permissionApi.list()
+    const rawPerms = (await permissionApi.list()) as any[]
+    allPermissions.value = (rawPerms ?? []).map((r: any) => ({
+      id: r.id,
+      code: r.resource_key ?? r.code ?? '',
+      name: r.permission_name ?? r.name ?? '',
+    })) as Permission[]
   } catch {
     // 错误已在拦截器中处理
   }

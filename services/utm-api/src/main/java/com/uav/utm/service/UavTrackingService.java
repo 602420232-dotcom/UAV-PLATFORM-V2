@@ -162,4 +162,28 @@ public class UavTrackingService {
             log.error("广播冲突告警失败, alertId={}", alert.getId(), e);
         }
     }
+
+    /**
+     * 查询冲突告警列表（前端 /api/v1/utm/conflict-alerts）。
+     * status 为空时返回全部；limit 由 controller 限制到 200。
+     */
+    public List<ConflictAlert> listAlerts(String status, int limit) {
+        if (mockEnabled) {
+            MockContext.setMockMode();
+            return List.of();
+        }
+        LambdaQueryWrapper<ConflictAlert> wrapper = new LambdaQueryWrapper<>();
+        if (status != null && !status.isBlank()) {
+            try {
+                wrapper.eq(ConflictAlert::getStatus,
+                        ConflictAlert.AlertStatus.valueOf(status.trim().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                log.warn("未知告警状态: {}, 忽略状态过滤", status);
+            }
+        }
+        wrapper.orderByDesc(ConflictAlert::getCreatedAt)
+                .last("LIMIT " + Math.max(1, Math.min(limit, 200)));
+        return conflictAlertMapper.selectList(wrapper);
+    }
+
 }

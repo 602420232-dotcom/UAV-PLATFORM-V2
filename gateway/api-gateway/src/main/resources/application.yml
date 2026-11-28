@@ -65,7 +65,7 @@ spring:
         - id: platform-api
           uri: http://platform-api:8081
           predicates:
-            - Path=/api/v1/tenants/**, /api/v2/tenants/**, /api/v1/api-keys/**, /api/v2/api-keys/**, /api/v1/usage/**, /api/v2/usage/**, /api/v1/platform/**, /api/v2/platform/**, /api/v1/dashboard/**, /api/v2/dashboard/**, /api/v1/system/**, /api/v2/system/**, /api/v1/algorithms/**, /api/v2/algorithms/**
+            - Path=/api/v1/tenants/**, /api/v2/tenants/**, /api/v1/api-keys/**, /api/v2/api-keys/**, /api/v1/usage/**, /api/v2/usage/**, /api/v1/platform/**, /api/v2/platform/**, /api/v1/dashboard/**, /api/v2/dashboard/**, /api/v1/system/**, /api/v2/system/**, /api/v1/algorithms/**, /api/v2/algorithms/**, /api/v1/users/**, /api/v2/users/**, /api/v1/roles/**, /api/v2/roles/**, /api/v1/permissions/**, /api/v1/database/**, /api/v1/experiments/**
           filters:
             - StripPrefix=0
             - name: Retry
@@ -121,11 +121,8 @@ spring:
           filters:
             - StripPrefix=0
 
-        # Actuator routes (direct access)
-        - id: actuator
-          uri: http://localhost:${server.port}
-          predicates:
-            - Path=/actuator/**
+        # 2026-11-28: 移除 actuator 自引用路由——gateway 抓取 /actuator/** 会被自己路由成
+        # 10s 慢请求，Prometheus 抓取时导致网关 OOM(137)。改用 management.server.port=8089。
 
   redis:
     host: ${REDIS_HOST:localhost}
@@ -138,3 +135,18 @@ spring:
         max-active: 50
         max-idle: 20
         min-idle: 5
+
+# ============================================================
+# 管理端口（P5: 指标独立端口，避免网关自身路由循环）
+# ============================================================
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8089}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

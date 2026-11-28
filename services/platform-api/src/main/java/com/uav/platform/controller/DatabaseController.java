@@ -49,12 +49,12 @@ public class DatabaseController {
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public Result<List<Map<String, Object>>> getTables(@RequestParam(defaultValue = "uav_platform") String database) {
         List<Map<String, Object>> tables = jdbcTemplate.queryForList(
-                "SELECT TABLE_NAME AS name, TABLE_COMMENT AS comment, TABLE_ROWS AS rows, " +
-                "COUNT(COLUMN_NAME) AS columns, ENGINE AS engine, CREATE_TIME AS createTime " +
+                "SELECT TABLE_NAME AS name, TABLE_COMMENT AS comment, TABLE_ROWS AS `rows`, " +
+                "(SELECT COUNT(*) FROM information_schema.COLUMNS c " +
+                " WHERE c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME) AS `columns`, " +
+                "ENGINE AS engine, CREATE_TIME AS createTime " +
                 "FROM information_schema.TABLES t " +
-                "LEFT JOIN information_schema.COLUMNS c ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME " +
-                "WHERE TABLE_SCHEMA = ? " +
-                "GROUP BY TABLE_NAME", database);
+                "WHERE TABLE_SCHEMA = ?", database);
         return Result.success(tables);
     }
 
