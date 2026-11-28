@@ -572,6 +572,39 @@ services:
     networks:
       - uav-net
 
+  model-engine:
+    image: ghcr.io/602420232-dotcom/weather/model-engine:latest
+    container_name: uav-model-engine
+    ports:
+      - "8087:8087"
+    environment:
+      - LOG_PATH=/logs
+      - MODEL_LAYER_ARTIFACT=/app/model-layer-artifacts/gpr_risk_artifact.joblib
+      - MODEL_LAYER_SCORECARD=/app/model-layer-scorecards/scorecard_arco_17cases_20261128.json
+      - CORS_ALLOWED_ORIGINS=http://localhost:3002,http://127.0.0.1:3002
+    volumes:
+      - ../docs/evidence/ch7/gpr:/app/model-layer-artifacts:ro
+      - ../docs/evidence/ch7/scorecard:/app/model-layer-scorecards:ro
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8087/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - uav-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 1G
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
 volumes:
   mysql_data:
   redis_data:
