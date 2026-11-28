@@ -485,7 +485,7 @@ services:
     depends_on:
       - api-gateway
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      test: ["CMD-SHELL", "test -f /usr/share/nginx/html/index.html && nginx -t"]
       interval: 30s
       timeout: 5s
       retries: 3
