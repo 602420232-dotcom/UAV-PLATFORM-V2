@@ -119,7 +119,6 @@ INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FRO
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:approve';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:complete';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:complete';
-INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 4, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:complete';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:reject';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:reject';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:start';
@@ -197,7 +196,6 @@ INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FRO
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 4, id FROM sys_permission WHERE resource_key='api:v1:tracking:GET:ws:subscriptions';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FROM sys_permission WHERE resource_key='api:v1:tracking:POST:positions';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:tracking:POST:positions';
-INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 4, id FROM sys_permission WHERE resource_key='api:v1:tracking:POST:positions';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FROM sys_permission WHERE resource_key='api:v1:usage:GET:api-path';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:usage:GET:api-path';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 4, id FROM sys_permission WHERE resource_key='api:v1:usage:GET:api-path';
@@ -223,3 +221,8 @@ INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FRO
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:weather:POST:point';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 1, id FROM sys_permission WHERE resource_key='api:v1:weather:POST:wind-profile';
 INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:weather:POST:wind-profile';
+-- P7-3 修正：操作员需要修正后的写权限键
+INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:reject';
+INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:start';
+INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:flight-plans:POST:{id}:complete';
+INSERT IGNORE INTO sys_role_permission (role_id, permission_id) SELECT 3, id FROM sys_permission WHERE resource_key='api:v1:tracking:POST:conflicts:check';

@@ -46,25 +46,25 @@ public class FlightPlanController {
     }
 
     @PostMapping("/{id}/reject")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:approve')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:reject')")
     public Result<FlightPlan> rejectPlan(@PathVariable Long id) {
         return Result.success(flightPlanService.rejectPlan(id));
     }
 
     @PostMapping("/{id}/start")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:reject')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:start')")
     public Result<FlightPlan> startFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.startFlight(id));
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:start')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:complete')")
     public Result<FlightPlan> completeFlight(@PathVariable Long id) {
         return Result.success(flightPlanService.completeFlight(id));
     }
 
     @GetMapping
-    @PreAuthorize("@perm.has('api:v1:flight-plans:POST:{id}:complete')")
+    @PreAuthorize("@perm.has('api:v1:flight-plans:GET')")
     public Result<List<FlightPlan>> listPlans() {
         return Result.success(flightPlanService.listPlans());
     }

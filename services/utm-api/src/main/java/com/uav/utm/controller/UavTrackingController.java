@@ -33,7 +33,7 @@ public class UavTrackingController {
     }
 
     @GetMapping("/uavs/{uavId}/position")
-    @PreAuthorize("@perm.has('api:v1:tracking:POST:positions')")
+    @PreAuthorize("@perm.has('api:v1:tracking:GET:uavs:{uavId}:position')")
     public Result<UavPosition> getCurrentPosition(@PathVariable String uavId) {
         return uavTrackingService.getCurrentPosition(uavId)
                 .map(Result::success)
@@ -47,7 +47,7 @@ public class UavTrackingController {
     }
 
     @PostMapping("/conflicts/check")
-    @PreAuthorize("@perm.has('api:v1:tracking:GET:uavs:{uavId}:history')")
+    @PreAuthorize("@perm.has('api:v1:tracking:POST:conflicts:check')")
     public Result<List<ConflictAlert>> checkConflicts(@Valid @RequestBody ConflictCheckRequest request) {
         return Result.success(uavTrackingService.checkConflicts(request.getUavId()));
     }
