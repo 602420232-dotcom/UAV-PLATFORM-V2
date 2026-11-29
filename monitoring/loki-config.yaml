@@ -56,10 +56,16 @@ storage_config:
   filesystem:
     directory: /loki/storage
 
+ingester:
+  max_chunk_age: 2h
+
 compactor:
   working_directory: /loki/compactor
   retention_enabled: true
   delete_request_store: filesystem
+  compaction_interval: 10m
+  retention_delete_delay: 2h
+  retention_delete_worker_count: 150
 
 limits_config:
   # 7 天保留（P6-4b）
