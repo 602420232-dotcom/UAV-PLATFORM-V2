@@ -6,3 +6,13 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
     editable: true
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://uav-loki:3100
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 1000

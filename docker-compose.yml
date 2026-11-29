@@ -593,6 +593,42 @@ services:
     networks:
       - uav-net
 
+  loki:
+    image: grafana/loki:2.9.8
+    container_name: uav-loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - ./monitoring/loki-config.yaml:/etc/loki/config.yaml
+      - loki_data:/loki
+    command:
+      - '-config.file=/etc/loki/config.yaml'
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3100/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - uav-net
+
+  promtail:
+    image: grafana/promtail:2.9.8
+    container_name: uav-promtail
+    ports:
+      - "127.0.0.1:9080:9080"
+    volumes:
+      - ./monitoring/promtail-config.yaml:/etc/promtail/config.yml
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - promtail_positions:/tmp
+    command:
+      - '-config.file=/etc/promtail/config.yml'
+    depends_on:
+      loki:
+        condition: service_healthy
+    networks:
+      - uav-net
+
   model-engine:
     image: ghcr.io/602420232-dotcom/weather/model-engine:latest
     container_name: uav-model-engine
@@ -632,6 +668,8 @@ volumes:
   prometheus_data:
   grafana_data:
   alertmanager_data:
+  loki_data:
+  promtail_positions:
 
 networks:
   uav-net:
