@@ -130,6 +130,12 @@ service.interceptors.request.use(
       }
     }
 
+    // P7-3：多租户上下文（后端 TenantContextFilter 读取 X-Tenant-Id）
+    const userInfoForTenant = getUserInfo()
+    if (userInfoForTenant?.tenantId) {
+      config.headers['X-Tenant-Id'] = String(userInfoForTenant.tenantId)
+    }
+
     // 附加 HMAC 签名（如果用户有 API Key Secret）
     const method = (config.method || 'GET').toUpperCase()
     const fullUrl = (config.baseURL || '') + url
