@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uav.platform.dto.experiment.*;
 import com.uav.platform.entity.Experiment;
 import com.uav.platform.mapper.ExperimentMapper;
+import com.uav.common.core.util.TenantContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,10 @@ public class ExperimentService extends ServiceImpl<ExperimentMapper, Experiment>
         experiment.setAlgorithmCategory(request.getAlgorithmCategory());
         experiment.setConfigJson(request.getConfigJson());
         experiment.setWeatherContext(request.getWeatherContext());
+        String tenantId = TenantContext.getTenantId();
+        if (StringUtils.hasText(tenantId)) {
+            try { experiment.setTenantId(Long.parseLong(tenantId)); } catch (NumberFormatException ignored) { }
+        }
         experiment.setStatus("RUNNING");
         experiment.setDurationMs(0L);
         experiment.setCreatedAt(LocalDateTime.now());
@@ -68,6 +73,11 @@ public class ExperimentService extends ServiceImpl<ExperimentMapper, Experiment>
         if (experiment == null) {
             throw new IllegalArgumentException("实验不存在: " + id);
         }
+        String ctxTenant = TenantContext.getTenantId();
+        if (StringUtils.hasText(ctxTenant) && experiment.getTenantId() != null
+                && !ctxTenant.equals(String.valueOf(experiment.getTenantId()))) {
+            throw new IllegalArgumentException("实验不存在: " + id);
+        }
         return toVO(experiment);
     }
 
@@ -87,7 +97,13 @@ public class ExperimentService extends ServiceImpl<ExperimentMapper, Experiment>
         LocalDateTime endDate = StringUtils.hasText(request.getEndDate())
                 ? LocalDateTime.parse(request.getEndDate(), formatter) : null;
 
+        String tenantId = TenantContext.getTenantId();
+        Long tenantFilter = null;
+        if (StringUtils.hasText(tenantId)) {
+            try { tenantFilter = Long.parseLong(tenantId); } catch (NumberFormatException ignored) { }
+        }
         Page<Experiment> result = lambdaQuery()
+                .eq(tenantFilter != null, Experiment::getTenantId, tenantFilter)
                 .like(StringUtils.hasText(request.getAlgorithmName()),
                         Experiment::getAlgorithmName, request.getAlgorithmName())
                 .eq(StringUtils.hasText(request.getStatus()),

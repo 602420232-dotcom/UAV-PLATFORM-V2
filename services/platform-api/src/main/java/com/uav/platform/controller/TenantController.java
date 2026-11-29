@@ -4,6 +4,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.uav.common.core.result.Result;
 import com.uav.platform.entity.Tenant;
 import com.uav.platform.service.TenantService;
+import com.uav.common.core.util.TenantContext;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -48,6 +51,10 @@ public class TenantController {
     @GetMapping("/{id}")
     @PreAuthorize("@perm.has('api:v1:tenants:GET:{id}')")
     public Result<Tenant> getById(@PathVariable Long id) {
+        String ctx = TenantContext.getTenantId();
+        if (StringUtils.hasText(ctx) && !ctx.equals(String.valueOf(id))) {
+            return Result.error(404, "租户不存在");
+        }
         return Result.success(tenantService.getById(id));
     }
 
@@ -59,7 +66,14 @@ public class TenantController {
     public Result<Page<Tenant>> list(
             @RequestParam(defaultValue = "1") Integer current,
             @RequestParam(defaultValue = "10") Integer size) {
-        Page<Tenant> page = tenantService.page(new Page<>(current, size));
+        String ctx = TenantContext.getTenantId();
+        Page<Tenant> page;
+        if (StringUtils.hasText(ctx)) {
+            page = tenantService.page(new Page<>(current, size),
+                    Wrappers.<Tenant>lambdaQuery().eq(Tenant::getId, Long.valueOf(ctx)));
+        } else {
+            page = tenantService.page(new Page<>(current, size));
+        }
         return Result.success(page);
     }
 
