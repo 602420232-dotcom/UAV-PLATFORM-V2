@@ -495,6 +495,37 @@ services:
       - ALGORITHM_ENGINE_REDIS_URL=redis://redis:6379/0
       - ALGORITHM_ENGINE_NACOS_HOST=nacos
       - ALGORITHM_ENGINE_NACOS_PORT=8848
+      - ALGORITHM_ENGINE_MAX_CONCURRENT_TASKS=20
+      - LOG_LEVEL=INFO
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9090/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - uav-net
+
+  # 第二副本：与 algorithm-engine 共用 Kafka 消费组，分区级水平扩展（P10-2）
+  algorithm-engine-2:
+    build:
+      context: ./python/algorithm-engine
+      dockerfile: Dockerfile
+    container_name: uav-algorithm-engine-2
+    environment:
+      - NACOS_SERVER_ADDR=nacos:8848
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - ALGORITHM_ENGINE_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - ALGORITHM_ENGINE_REDIS_URL=redis://redis:6379/0
+      - ALGORITHM_ENGINE_NACOS_HOST=nacos
+      - ALGORITHM_ENGINE_NACOS_PORT=8848
+      - ALGORITHM_ENGINE_MAX_CONCURRENT_TASKS=20
       - LOG_LEVEL=INFO
     depends_on:
       redis:
