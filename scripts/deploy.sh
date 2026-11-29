@@ -29,6 +29,10 @@ IMAGE_TAG="${IMAGE_TAG:-latest}"
 # --push 时使用的远端仓库前缀（不改变本地 compose 使用的镜像名）
 PUSH_REGISTRY="${PUSH_REGISTRY:-ghcr.io/uav-platform}"
 
+# 兼容 .env 中 DB_* 命名；避免 seed/补丁阶段密码为空导致 "应用失败或已应用"
+export MYSQL_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-${DB_ROOT_PASSWORD:-}}"
+export MYSQL_PASSWORD="${MYSQL_PASSWORD:-${DB_PASSWORD:-}}"
+
 local_image() {
     echo "${COMPOSE_PROJECT}-$1:${IMAGE_TAG}"
 }
@@ -237,11 +241,11 @@ deploy() {
     log_success "========== UAV Platform V2 部署完成 =========="
     echo ""
     echo "服务访问地址:"
-    echo "  - API 网关:    http://localhost:8088"
-    echo "  - 前端控制台:  http://localhost:3000"
-    echo "  - Nacos 控制台: http://localhost:8848/nacos"
+    echo "  - API 网关:    http://localhost:8258"
+    echo "  - 前端控制台:  http://localhost:3002"
+    echo "  - Nacos 控制台: http://localhost:8950/nacos"
     echo "  - Grafana:      http://localhost:3001"
-    echo "  - Prometheus:   http://localhost:9091"
+    echo "  - Prometheus:   http://localhost:19091"
 }
 
 # ============================================================
@@ -318,3 +322,4 @@ case "${1:-}" in
         deploy
         ;;
 esac
+

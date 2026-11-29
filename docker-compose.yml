@@ -168,6 +168,8 @@ services:
     ports:
       - "127.0.0.1:8251:8081"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_platform?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
@@ -210,6 +212,8 @@ services:
     ports:
       - "127.0.0.1:8252:8082"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - MYSQL_HOST=mysql
@@ -253,6 +257,8 @@ services:
     ports:
       - "127.0.0.1:8253:8083"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_assimilation?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
@@ -298,6 +304,8 @@ services:
     ports:
       - "127.0.0.1:8254:8084"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - MYSQL_HOST=mysql
@@ -338,6 +346,8 @@ services:
     ports:
       - "127.0.0.1:8255:8085"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_observation?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
@@ -383,6 +393,8 @@ services:
     ports:
       - "127.0.0.1:8256:8086"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - NACOS_SERVER_ADDR=nacos:8848
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/uav_planning?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
@@ -430,6 +442,8 @@ services:
     ports:
       - "127.0.0.1:8259:8087"
     environment:
+      - SPRINGDOC_API_DOCS_ENABLED=false
+      - SPRINGDOC_SWAGGER_UI_ENABLED=false
       - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
       - JAVA_TOOL_OPTIONS=-Duav.mock.enabled=false
       - NACOS_SERVER_ADDR=nacos:8848

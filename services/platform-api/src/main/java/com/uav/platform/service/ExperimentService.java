@@ -81,16 +81,19 @@ public class ExperimentService extends ServiceImpl<ExperimentMapper, Experiment>
         Page<Experiment> page = new Page<>(request.getCurrent(), request.getSize());
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        // 条件参数必须惰性解析：日期为空时不能提前 parse（原实现会 NPE）
+        LocalDateTime startDate = StringUtils.hasText(request.getStartDate())
+                ? LocalDateTime.parse(request.getStartDate(), formatter) : null;
+        LocalDateTime endDate = StringUtils.hasText(request.getEndDate())
+                ? LocalDateTime.parse(request.getEndDate(), formatter) : null;
 
         Page<Experiment> result = lambdaQuery()
                 .like(StringUtils.hasText(request.getAlgorithmName()),
                         Experiment::getAlgorithmName, request.getAlgorithmName())
                 .eq(StringUtils.hasText(request.getStatus()),
                         Experiment::getStatus, request.getStatus())
-                .ge(StringUtils.hasText(request.getStartDate()),
-                        Experiment::getCreatedAt, LocalDateTime.parse(request.getStartDate(), formatter))
-                .le(StringUtils.hasText(request.getEndDate()),
-                        Experiment::getCreatedAt, LocalDateTime.parse(request.getEndDate(), formatter))
+                .ge(startDate != null, Experiment::getCreatedAt, startDate)
+                .le(endDate != null, Experiment::getCreatedAt, endDate)
                 .orderByDesc(Experiment::getCreatedAt)
                 .page(page);
 

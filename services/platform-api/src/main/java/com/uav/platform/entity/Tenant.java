@@ -15,6 +15,7 @@ public class Tenant {
     @TableId(type = IdType.AUTO)
     private Long id;
 
+    @TableField("tenant_name")
     private String name;
 
     @TableField("schema_name")

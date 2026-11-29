@@ -14,6 +14,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -35,6 +37,16 @@ public class GlobalExceptionHandler {
         log.warn("权限不足 [{}] - {}", request.getRequestURI(), e.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Result.error(403, "无权限访问该资源"));
+    }
+
+    /**
+     * 不存在的路由/已禁用的端点（如 springdoc 关闭后的 /v3/api-docs）→ 404
+     */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public ResponseEntity<Result<Void>> handleNotFound(Exception e, HttpServletRequest request) {
+        log.warn("资源不存在 [{}] - {}", request.getRequestURI(), e.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Result.error(404, "资源不存在"));
     }
 
     /**
