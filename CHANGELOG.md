@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- P6/P7：Loki 2.9.8 + Promtail 2.9.8 日志聚合、Grafana 日志检索（taskId 变量）、Loki 自监控（5 规则）
+- P7：安全回归脚本（四角色/全服务 403/seed 幂等/轮换演练）、凭据轮换 runbook
+- P7/P8：容量回归 5/10/20 并发（20 并发 20/20 成功，约 110s）
+- P8：多租户 E2E（X-Tenant-Id、实验/租户列表隔离、跨租户详情 404）
+- P8：Loki 每日 03:00 备份计划、隔离卷恢复演练、kind 端口 Startup 持久化
+
+### Changed
+- RBAC 权限-only：移除 91 处角色回退；权限 107；OBSERVER 收紧为业务 GET 白名单（POST=0）
+- 服务端口绑定 127.0.0.1；Swagger/OpenAPI 受控（运行时关闭，源码契约）
+- deploy.sh：统一镜像名、seed 幂等、env DB_* 别名、console 自动重建、默认凭据门禁
+
+### Fixed
+- TENANT_ADMIN `/tenants`、`/experiments` 500（Tenant 列映射 + Experiment 日期惰性解析）
+- FlightPlan/Tracking 权限键错位 + OBSERVER 越权
+- GlobalExceptionHandler：AccessDenied→403、缺失路由→404
+- 前端请求补 X-Tenant-Id
+
+### Security
+- 管理员密码已轮换（默认密码失效）；JWT secret 存 DPAPI
+- 告警投递失败自监控；Loki retention 168h（table-age 语义已记录）
+
+
 ## [2.0.0] - 2026-06-14
 
 ### 二期迭代完成

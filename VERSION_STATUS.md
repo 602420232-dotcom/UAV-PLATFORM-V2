@@ -127,3 +127,14 @@ cd gateway/api-gateway
 mvn clean package
 java -jar target/api-gateway-2.0.0.jar
 ```
+
+---
+
+## 2026-11-29 当前发布状态
+
+- 版本：`2.1.0-p8`（本地 tag，尚未推送远端）。
+- 运行形态：V2 主栈，`docker compose -p uav-platform-v2 -f docker-compose.yml`。
+- 服务：7 Java API + gateway + console + algorithm-engine + model-engine + MySQL/Redis/Kafka/ZK/Nacos + Prometheus/Grafana/Alertmanager + Loki/Promtail + node-exporter。
+- 端口：console 3002、gateway 8258（管理 8089）、services 8251-8259、model-engine 8087、Grafana 3001、Prometheus 19091、Loki 3100。
+- 验证基线：安全回归 28/28；前端 11 页冒烟；5/10/20 并发容量；Prometheus targets 10/10。
+- 外部阻塞：镜像仓库推送凭据、团队告警 webhook、正式服务器窗口/凭据。
