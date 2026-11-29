@@ -4,40 +4,107 @@
   "schemaVersion": 39,
   "version": 1,
   "refresh": "30s",
-  "time": { "from": "now-1h", "to": "now" },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "logs",
       "title": "Planning API（含 taskId）",
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
-      "datasource": { "type": "loki", "uid": "loki" },
-      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
       "targets": [
-        { "refId": "A", "expr": "{service=\"planning-api\"} |= \"taskId\"", "queryType": "range" }
+        {
+          "refId": "A",
+          "expr": "{service=\"planning-api\"} |= \"taskId\" |~ \"$taskId\"",
+          "queryType": "range"
+        }
       ]
     },
     {
       "id": 2,
       "type": "logs",
       "title": "Algorithm Engine（提交/计算）",
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 10 },
-      "datasource": { "type": "loki", "uid": "loki" },
-      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
       "targets": [
-        { "refId": "A", "expr": "{service=\"algorithm-engine\"} |= \"Task submitted\"", "queryType": "range" }
+        {
+          "refId": "A",
+          "expr": "{service=\"algorithm-engine\"} |= \"Task submitted\" |~ \"$taskId\"",
+          "queryType": "range"
+        }
       ]
     },
     {
       "id": 3,
       "type": "logs",
       "title": "错误原因（error/failed，跨服务）",
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 20 },
-      "datasource": { "type": "loki", "uid": "loki" },
-      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
       "targets": [
-        { "refId": "A", "expr": "{service=~\"planning-api|algorithm-engine\"} |~ \"(?i)error|failed|失败\"", "queryType": "range" }
+        {
+          "refId": "A",
+          "expr": "{service=~\"planning-api|algorithm-engine\"} |~ \"(?i)error|failed|失败\" |~ \"$taskId\"",
+          "queryType": "range"
+        }
       ]
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "taskId",
+        "label": "taskId",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "hide": 0,
+        "description": "输入 taskId；默认 .* 匹配全部"
+      }
+    ]
+  }
 }
