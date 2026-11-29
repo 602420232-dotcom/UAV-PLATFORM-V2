@@ -319,3 +319,29 @@ groups:
         annotations:
           summary: "主机根分区磁盘使用率 > 85%"
           description: "Loki 数据卷位于 Docker 数据根目录，根分区 {{ $labels.mountpoint }} 使用率 {{ $value | printf \"%.1f\" }}%。"
+
+  # ==========================================================
+  # 组: 主机磁盘（P10-1，node-exporter 看到 Windows C: 为 /mnt/host/c）
+  # ==========================================================
+  - name: host_disk
+    rules:
+      - alert: HostCDiskUsageHigh
+        expr: 100 * (1 - node_filesystem_avail_bytes{job="node",mountpoint="/mnt/host/c",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{job="node",mountpoint="/mnt/host/c",fstype!~"tmpfs|overlay"}) > 85
+        for: 10m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "Windows C 盘使用率 > 85%"
+          description: "C 盘使用率 {{ $value | printf \"%.1f\" }}%，可能导致 Docker Desktop 停机；请执行 disk-cleanup 脚本。"
+          runbook_url: "https://wiki.uav-platform.local/runbook/high-disk-usage"
+
+      - alert: HostCDiskUsageCritical
+        expr: 100 * (1 - node_filesystem_avail_bytes{job="node",mountpoint="/mnt/host/c",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{job="node",mountpoint="/mnt/host/c",fstype!~"tmpfs|overlay"}) > 95
+        for: 5m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "Windows C 盘使用率 > 95%"
+          description: "C 盘使用率 {{ $value | printf \"%.1f\" }}%，Docker/数据库随时可能停机。"
