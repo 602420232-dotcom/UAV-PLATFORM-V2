@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.uav.common.core.context.MockContext;
 import com.uav.risk.dto.RiskQueryRequest;
 import com.uav.risk.entity.RiskAssessment;
+import com.uav.common.core.util.TenantContext;
+import org.springframework.util.StringUtils;
 import com.uav.risk.entity.RiskAssessmentRecord;
 import com.uav.risk.mapper.RiskAssessmentRecordMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +43,14 @@ public class RiskService {
     /**
      * 综合风险评估
      */
+    private Long currentTenantOrOne() {
+        String tenantId = TenantContext.getTenantId();
+        if (StringUtils.hasText(tenantId)) {
+            try { return Long.parseLong(tenantId); } catch (NumberFormatException ignored) { }
+        }
+        return 1L;
+    }
+
     public RiskAssessment assessRisk(RiskQueryRequest request) {
         if (mockEnabled) {
             MockContext.setMockMode();
@@ -79,7 +89,7 @@ public class RiskService {
         RiskAssessment assessment = new RiskAssessment();
         assessment.setId(System.currentTimeMillis());
         assessment.setType("COMPOSITE");
-        assessment.setTenantId(1L);
+        assessment.setTenantId(currentTenantOrOne());
         assessment.setCreatedAt(LocalDateTime.now());
 
         int weatherScore = calculateWeatherRiskMock();
@@ -126,7 +136,7 @@ public class RiskService {
                 cell.setType("COMPOSITE");
                 cell.setScore((int) (Math.random() * 101));
                 cell.setLevel(scoreToLevel(cell.getScore()));
-                cell.setTenantId(1L);
+                cell.setTenantId(currentTenantOrOne());
                 cell.setCreatedAt(LocalDateTime.now());
 
                 Map<String, Object> location = new HashMap<>();
@@ -177,7 +187,7 @@ public class RiskService {
     private RiskAssessment assessRiskReal(RiskQueryRequest request) {
         RiskAssessment assessment = new RiskAssessment();
         assessment.setType("COMPOSITE");
-        assessment.setTenantId(1L);
+        assessment.setTenantId(currentTenantOrOne());
         assessment.setCreatedAt(LocalDateTime.now());
 
         // 基于数学模型计算各维度风险

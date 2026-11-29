@@ -7,6 +7,8 @@ import com.uav.common.core.constant.TaskStatus;
 import com.uav.common.core.context.MockContext;
 import com.uav.common.core.statemachine.TaskStateMachine;
 import com.uav.common.core.util.IdUtil;
+import com.uav.common.core.util.TenantContext;
+import org.springframework.util.StringUtils;
 import com.uav.common.kafka.message.AlgorithmTaskMessage;
 import com.uav.common.kafka.producer.AlgorithmTaskProducer;
 import com.uav.common.kafka.service.TaskStatusSyncService;
@@ -90,11 +92,19 @@ public class PlanningService {
      * 获取任务状态
      */
     public PlanningTask getTaskStatus(Long taskId) {
+        PlanningTask task;
         if (mockEnabled) {
             MockContext.setMockMode();
-            return taskStore.get(taskId);
+            task = taskStore.get(taskId);
+        } else {
+            task = taskMapper.selectById(taskId);
         }
-        return taskMapper.selectById(taskId);
+        return task != null && tenantMatches(task.getTenantId()) ? task : null;
+    }
+
+    private boolean tenantMatches(Object tenant) {
+        String ctx = TenantContext.getTenantId();
+        return !StringUtils.hasText(ctx) || String.valueOf(tenant).equals(ctx);
     }
 
     /**
@@ -110,6 +120,10 @@ public class PlanningService {
         }
         LambdaQueryWrapper<PlanningTask> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PlanningTask::getTaskId, taskIdStr);
+        String tenantId = TenantContext.getTenantId();
+        if (StringUtils.hasText(tenantId)) {
+            wrapper.eq(PlanningTask::getTenantId, tenantId);
+        }
         return taskMapper.selectOne(wrapper);
     }
 
@@ -122,7 +136,7 @@ public class PlanningService {
             return pathResultStore.get(taskId);
         }
         PlanningTask task = taskMapper.selectById(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return null;
         }
         LambdaQueryWrapper<PathResult> wrapper = new LambdaQueryWrapper<>();
@@ -139,7 +153,7 @@ public class PlanningService {
             return missionPlanStore.get(taskId);
         }
         PlanningTask task = taskMapper.selectById(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return null;
         }
         LambdaQueryWrapper<MissionPlan> wrapper = new LambdaQueryWrapper<>();
@@ -147,15 +161,26 @@ public class PlanningService {
         return missionPlanMapper.selectOne(wrapper);
     }
 
+    private String currentTenantId() {
+        String tenantId = TenantContext.getTenantId();
+        return StringUtils.hasText(tenantId) ? tenantId : "1";
+    }
+
     /**
-     * 列出所有任务
+     * 列出当前租户任务（无租户 header 时保持全量/默认租户 1）
      */
     public List<PlanningTask> listTasks() {
+        String tenantId = TenantContext.getTenantId();
         if (mockEnabled) {
             MockContext.setMockMode();
-            return new ArrayList<>(taskStore.values());
+            return taskStore.values().stream()
+                    .filter(t -> !StringUtils.hasText(tenantId) || tenantId.equals(t.getTenantId()))
+                    .collect(java.util.stream.Collectors.toList());
         }
         LambdaQueryWrapper<PlanningTask> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(tenantId)) {
+            wrapper.eq(PlanningTask::getTenantId, tenantId);
+        }
         wrapper.orderByDesc(PlanningTask::getCreatedAt);
         return taskMapper.selectList(wrapper);
     }
@@ -180,7 +205,7 @@ public class PlanningService {
         task.setAlgorithmType(detectAlgorithm(request));
         task.setStatus(TaskStatus.QUEUED.getName());
         task.setProgress(0);
-        task.setTenantId("1");
+        task.setTenantId(currentTenantId());
         task.setCreatedAt(LocalDateTime.now());
 
         try {
@@ -223,7 +248,7 @@ public class PlanningService {
         task.setAlgorithmType("VRPTW");
         task.setStatus(TaskStatus.QUEUED.getName());
         task.setProgress(0);
-        task.setTenantId("1");
+        task.setTenantId(currentTenantId());
         task.setCreatedAt(LocalDateTime.now());
 
         try {
@@ -343,7 +368,7 @@ public class PlanningService {
         task.setStatus(TaskStatus.QUEUED.getName());
         task.setParamsJson(toJson(request));
         task.setProgress(0);
-        task.setTenantId("1");
+        task.setTenantId(currentTenantId());
         task.setCreatedAt(LocalDateTime.now());
 
         taskStore.put(taskId, task);
@@ -359,7 +384,7 @@ public class PlanningService {
         task.setStatus(TaskStatus.QUEUED.getName());
         task.setParamsJson(toJson(request));
         task.setProgress(0);
-        task.setTenantId("1");
+        task.setTenantId(currentTenantId());
         task.setCreatedAt(LocalDateTime.now());
 
         taskStore.put(taskId, task);
@@ -502,7 +527,7 @@ public class PlanningService {
         }
         plan.setScheduleJson(toJson(schedule));
         plan.setOverallScore(85.0 + ThreadLocalRandom.current().nextDouble(10));
-        plan.setTenantId("1");
+        plan.setTenantId(currentTenantId());
         plan.setCreatedAt(LocalDateTime.now());
         return plan;
     }

@@ -1,6 +1,8 @@
 package com.uav.risk.controller;
 
 import com.uav.common.core.result.Result;
+import com.uav.common.core.util.TenantContext;
+import org.springframework.util.StringUtils;
 import com.uav.risk.dto.RiskQueryRequest;
 import com.uav.risk.entity.RiskAssessment;
 import com.uav.risk.service.RiskService;
@@ -103,6 +105,10 @@ public class RiskController {
             @RequestParam(required = false) String type,
             @Parameter(description = "返回记录数量上限", example = "10")
             @RequestParam(defaultValue = "10") int limit) {
+        String ctxTenant = TenantContext.getTenantId();
+        if (StringUtils.hasText(ctxTenant)) {
+            tenantId = Long.valueOf(ctxTenant);
+        }
         List<RiskAssessment> records = riskService.getRiskHistory(tenantId, type, limit);
         return Result.success(records);
     }

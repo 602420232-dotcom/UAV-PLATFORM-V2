@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uav.assimilation.dto.SubmitTaskRequest;
+import com.uav.common.core.util.TenantContext;
+import org.springframework.util.StringUtils;
 import com.uav.assimilation.dto.TaskQueryRequest;
 import com.uav.assimilation.entity.AssimilationResult;
 import com.uav.assimilation.entity.AssimilationTask;
@@ -126,6 +128,19 @@ public class AssimilationService {
 
     // ========== Mock 模式实现 ==========
 
+    private boolean tenantMatches(Long tenant) {
+        String ctx = TenantContext.getTenantId();
+        return !StringUtils.hasText(ctx) || String.valueOf(tenant).equals(ctx);
+    }
+
+    private Long currentTenantId(Long fallback) {
+        String tenantId = TenantContext.getTenantId();
+        if (StringUtils.hasText(tenantId)) {
+            try { return Long.parseLong(tenantId); } catch (NumberFormatException ignored) { }
+        }
+        return fallback == null ? 1L : fallback;
+    }
+
     private Result<Long> submitTaskMock(SubmitTaskRequest request) {
         Long taskId = mockIdGenerator.getAndIncrement();
 
@@ -134,7 +149,7 @@ public class AssimilationService {
         task.setAlgorithmType(request.getAlgorithmType().toUpperCase());
         task.setStatus(TaskStatus.QUEUED.getName());
         task.setProgress(0);
-        task.setTenantId(request.getTenantId());
+        task.setTenantId(currentTenantId(request.getTenantId()));
         task.setCreatedAt(LocalDateTime.now());
 
         try {
@@ -153,7 +168,7 @@ public class AssimilationService {
 
     private Result<AssimilationTask> getTaskStatusMock(Long taskId) {
         AssimilationTask task = mockTaskStore.get(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return Result.error(404, "任务不存在");
         }
         return Result.success(task);
@@ -161,7 +176,7 @@ public class AssimilationService {
 
     private Result<AssimilationResult> getTaskResultMock(Long taskId) {
         AssimilationTask task = mockTaskStore.get(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return Result.error(404, "任务不存在");
         }
         if (!TaskStatus.SUCCESS.getName().equals(task.getStatus())) {
@@ -175,7 +190,10 @@ public class AssimilationService {
     }
 
     private Result<Page<AssimilationTask>> listTasksMock(TaskQueryRequest request) {
+        String tenantIdStr = TenantContext.getTenantId();
+        Long tenantFilter = StringUtils.hasText(tenantIdStr) ? Long.valueOf(tenantIdStr) : null;
         List<AssimilationTask> allTasks = mockTaskStore.values().stream()
+                .filter(t -> tenantFilter == null || tenantFilter.equals(t.getTenantId()))
                 .filter(t -> request.getTaskId() == null || t.getId().equals(request.getTaskId()))
                 .filter(t -> request.getStatus() == null || request.getStatus().isEmpty()
                         || t.getStatus().equalsIgnoreCase(request.getStatus()))
@@ -194,7 +212,7 @@ public class AssimilationService {
 
     private Result<Void> cancelTaskMock(Long taskId) {
         AssimilationTask task = mockTaskStore.get(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return Result.error(404, "任务不存在");
         }
         TaskStatus currentStatus = TaskStatus.fromName(task.getStatus());
@@ -268,7 +286,7 @@ public class AssimilationService {
         task.setAlgorithmType(request.getAlgorithmType().toUpperCase());
         task.setStatus(TaskStatus.QUEUED.getName());
         task.setProgress(0);
-        task.setTenantId(request.getTenantId());
+        task.setTenantId(currentTenantId(request.getTenantId()));
         task.setCreatedAt(LocalDateTime.now());
 
         try {
@@ -310,7 +328,7 @@ public class AssimilationService {
                 .get(TASK_STATUS_KEY_PREFIX + taskId + ":progress");
 
         AssimilationTask task = taskMapper.selectById(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return Result.error(404, "任务不存在");
         }
 
@@ -330,7 +348,7 @@ public class AssimilationService {
 
     private Result<AssimilationResult> getTaskResultReal(Long taskId) {
         AssimilationTask task = taskMapper.selectById(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return Result.error(404, "任务不存在");
         }
 
@@ -364,6 +382,10 @@ public class AssimilationService {
     private Result<Page<AssimilationTask>> listTasksReal(TaskQueryRequest request) {
         Page<AssimilationTask> page = new Page<>(request.getPage(), request.getSize());
         LambdaQueryWrapper<AssimilationTask> wrapper = new LambdaQueryWrapper<>();
+        String tenantIdStr = TenantContext.getTenantId();
+        if (StringUtils.hasText(tenantIdStr)) {
+            wrapper.eq(AssimilationTask::getTenantId, Long.valueOf(tenantIdStr));
+        }
 
         if (request.getTaskId() != null) {
             wrapper.eq(AssimilationTask::getId, request.getTaskId());
@@ -380,7 +402,7 @@ public class AssimilationService {
 
     private Result<Void> cancelTaskReal(Long taskId) {
         AssimilationTask task = taskMapper.selectById(taskId);
-        if (task == null) {
+        if (task == null || !tenantMatches(task.getTenantId())) {
             return Result.error(404, "任务不存在");
         }
 
@@ -417,3 +439,4 @@ public class AssimilationService {
         }
     }
 }
+

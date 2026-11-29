@@ -3,6 +3,8 @@ package com.uav.observation.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.uav.common.core.constant.TaskStatus;
 import com.uav.common.core.context.MockContext;
+import com.uav.common.core.util.TenantContext;
+import org.springframework.util.StringUtils;
 import com.uav.common.kafka.message.AlgorithmTaskMessage;
 import com.uav.common.kafka.producer.AlgorithmTaskProducer;
 import com.uav.common.kafka.service.TaskStatusSyncService;
@@ -115,6 +117,16 @@ public class ObservationService {
         return evaluateDataQualityReal(id);
     }
 
+    private String currentTenant() {
+        String tenantId = TenantContext.getTenantId();
+        return StringUtils.hasText(tenantId) ? tenantId : "default";
+    }
+
+    private boolean tenantMatches(String tenant) {
+        String ctx = TenantContext.getTenantId();
+        return !StringUtils.hasText(ctx) || String.valueOf(tenant).equals(ctx);
+    }
+
     // ========== Mock 模式实现 ==========
 
     private ObservationTask createTaskMock(CreateObservationRequest request) {
@@ -127,7 +139,7 @@ public class ObservationService {
         task.setActualPathJson("[]");
         task.setDataQuality(0.0);
         task.setAssimilationFeedbackJson("{}");
-        task.setTenantId("default");
+        task.setTenantId(currentTenant());
         task.setCreatedAt(LocalDateTime.now());
 
         mockTaskStore.put(task.getId(), task);
@@ -144,19 +156,23 @@ public class ObservationService {
         String cacheKey = buildTaskCacheKey(id);
         ObservationTask cached = (ObservationTask) redisTemplate.opsForValue().get(cacheKey);
         if (cached != null) {
-            return cached;
+            return tenantMatches(cached.getTenantId()) ? cached : null;
         }
-        return mockTaskStore.get(id);
+        ObservationTask task = mockTaskStore.get(id);
+        return task != null && tenantMatches(task.getTenantId()) ? task : null;
     }
 
     private List<ObservationTask> listTasksMock() {
-        return new ArrayList<>(mockTaskStore.values());
+        String tenantId = TenantContext.getTenantId();
+        return mockTaskStore.values().stream()
+                .filter(t -> !StringUtils.hasText(tenantId) || tenantId.equals(t.getTenantId()))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     private ObservationTask updateTaskStatusMock(Long id, String status) {
         ObservationTask task = mockTaskStore.get(id);
-        if (task == null) {
-            log.warn("[MOCK] Task not found: id={}", id);
+        if (task == null || !tenantMatches(task.getTenantId())) {
+            log.warn("[MOCK] Task not found or tenant mismatch: id={}", id);
             return null;
         }
         task.setStatus(status);
@@ -196,7 +212,7 @@ public class ObservationService {
         task.setActualPathJson("[]");
         task.setDataQuality(0.0);
         task.setAssimilationFeedbackJson("{}");
-        task.setTenantId("default");
+        task.setTenantId(currentTenant());
         task.setCreatedAt(LocalDateTime.now());
 
         taskMapper.insert(task);
@@ -235,22 +251,26 @@ public class ObservationService {
         String cacheKey = buildTaskCacheKey(id);
         ObservationTask cached = (ObservationTask) redisTemplate.opsForValue().get(cacheKey);
         if (cached != null) {
-            return cached;
+            return tenantMatches(cached.getTenantId()) ? cached : null;
         }
-        // 查数据库
-        return taskMapper.selectById(id);
+        ObservationTask task = taskMapper.selectById(id);
+        return task != null && tenantMatches(task.getTenantId()) ? task : null;
     }
 
     private List<ObservationTask> listTasksReal() {
+        String tenantId = TenantContext.getTenantId();
         LambdaQueryWrapper<ObservationTask> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(tenantId)) {
+            wrapper.eq(ObservationTask::getTenantId, tenantId);
+        }
         wrapper.orderByDesc(ObservationTask::getCreatedAt);
         return taskMapper.selectList(wrapper);
     }
 
     private ObservationTask updateTaskStatusReal(Long id, String status) {
         ObservationTask task = taskMapper.selectById(id);
-        if (task == null) {
-            log.warn("Task not found: id={}", id);
+        if (task == null || !tenantMatches(task.getTenantId())) {
+            log.warn("Task not found or tenant mismatch: id={}", id);
             return null;
         }
         task.setStatus(status);
