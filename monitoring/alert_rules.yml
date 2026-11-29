@@ -264,3 +264,58 @@ groups:
           summary: "告警通知投递失败（webhook）"
           description: "过去 5 分钟 Alertmanager 对 webhook 的通知请求失败次数 > 0，请检查接收器/网络。"
           runbook_url: "https://wiki.uav-platform.local/runbook/alertmanager-delivery"
+
+  # ==========================================================
+  # 组: 可观测性组件自监控（P7-1）
+  # ==========================================================
+  - name: observability_self_monitoring
+    rules:
+      - alert: LokiDown
+        expr: up{job="loki"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: observability
+        annotations:
+          summary: "Loki 不可用"
+          description: "Prometheus 连续 2 分钟抓取不到 Loki（{{ $labels.instance }}），日志检索/写入会中断。"
+
+      - alert: PromtailDown
+        expr: up{job="promtail"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          category: observability
+        annotations:
+          summary: "Promtail 不可用"
+          description: "Promtail（{{ $labels.instance }}）抓取失败，业务日志将停止入库。"
+
+      - alert: PromtailDroppingEntries
+        expr: increase(promtail_dropped_entries_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          category: observability
+        annotations:
+          summary: "Promtail 丢弃日志"
+          description: "过去 5 分钟 Promtail 有丢弃日志（reason={{ $labels.reason }}），请检查 Loki 写入/限流/行长度。"
+
+      - alert: LokiPushErrors
+        expr: sum(rate(loki_ingester_client_request_duration_seconds_count{operation="/logproto.Pusher/Push",status_code!~"2xx"}[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          category: observability
+        annotations:
+          summary: "Loki 写入错误"
+          description: "过去 5 分钟 Loki Push 出现非 2xx，日志可能丢失。"
+
+      - alert: ObservabilityDiskUsageHigh
+        expr: 100 * (1 - node_filesystem_avail_bytes{job="node",mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{job="node",mountpoint="/",fstype!~"tmpfs|overlay"}) > 85
+        for: 10m
+        labels:
+          severity: warning
+          category: observability
+        annotations:
+          summary: "主机根分区磁盘使用率 > 85%"
+          description: "Loki 数据卷位于 Docker 数据根目录，根分区 {{ $labels.mountpoint }} 使用率 {{ $value | printf \"%.1f\" }}%。"

@@ -38,3 +38,12 @@ scrape_configs:
         regex: '/uav-(.*)'
       - source_labels: ['__meta_docker_container_log_stream']
         target_label: 'log_stream'
+    pipeline_stages:
+      # 只对含日志级别的行解析 level；不含级别的行原样保留，不会被 drop
+      - match:
+          selector: '{service=~".+"} |~ "(?i)(INFO|WARN|WARNING|ERROR|DEBUG|TRACE|FATAL)"'
+          stages:
+            - regex:
+                expression: '(?P<level>INFO|WARN|WARNING|ERROR|DEBUG|TRACE|FATAL)'
+            - labels:
+                level:

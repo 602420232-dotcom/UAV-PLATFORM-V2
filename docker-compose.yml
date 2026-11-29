@@ -629,6 +629,18 @@ services:
     networks:
       - uav-net
 
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: uav-node-exporter
+    ports:
+      - "127.0.0.1:19100:9100"
+    volumes:
+      - /:/host:ro
+    command:
+      - '--path.rootfs=/host'
+    networks:
+      - uav-net
+
   model-engine:
     image: ghcr.io/602420232-dotcom/weather/model-engine:latest
     container_name: uav-model-engine
@@ -677,3 +689,4 @@ networks:
     ipam:
       config:
         - subnet: 172.28.0.0/16
+
