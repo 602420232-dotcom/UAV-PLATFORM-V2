@@ -1,0 +1,97 @@
+x-labels: &labels
+  dsh.env-id: ${DEPLOY_ENV_ID:?}
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.8.0
+    pull_policy: never
+    labels: *labels
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: [CMD, kafka-topics, --bootstrap-server, kafka:9092, --list]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+  mysql:
+    image: mysql:8.4.7
+    pull_policy: never
+    labels: *labels
+    environment:
+      MYSQL_DATABASE: uav_planning
+      MYSQL_ROOT_PASSWORD: ${ACCEPT_DB_PASSWORD:?}
+      MYSQL_USER: acceptance
+      MYSQL_PASSWORD: ${ACCEPT_DB_PASSWORD:?}
+    volumes:
+      - ../../../services/planning-api/src/main/resources/db/migration/V1__init.sql:/docker-entrypoint-initdb.d/01-planning.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  redis:
+    image: redis:7.2-alpine
+    pull_policy: never
+    labels: *labels
+  python:
+    image: uav-platform-v2-algorithm-engine:latest
+    pull_policy: never
+    labels: *labels
+    environment:
+      ALGORITHM_ENGINE_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      UAV_ENABLE_SYNTHETIC_WEATHER_SCREEN: "1"
+    depends_on:
+      kafka: {condition: service_healthy}
+    volumes:
+      - ../../../python/algorithm-engine/app:/app/app:ro
+      - ./observe.py:/app/observe.py:ro
+    command: [uvicorn, 'observe:app', --host, 0.0.0.0, --port, '9090']
+  checker:
+    image: uav-platform-v2-algorithm-engine:latest
+    pull_policy: never
+    labels: *labels
+    entrypoint: [python, -c, 'import threading; threading.Event().wait()']
+    healthcheck: {disable: true}
+    volumes:
+      - ./cases.py:/app/acceptance_cases.py:ro
+    environment:
+      ACCEPT_JWT_SECRET: ${ACCEPT_JWT_SECRET:?}
+  planning:
+    image: eclipse-temurin:21-jre-alpine
+    pull_policy: never
+    labels: *labels
+    depends_on:
+      kafka: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+      python: {condition: service_started}
+    entrypoint: [java, -jar, /app/planning.jar]
+    volumes:
+      - ../../../services/planning-api/target/planning-api-2.0.0.jar:/app/planning.jar:ro
+    ports:
+      - '127.0.0.1::8086'
+    environment:
+      MOCK_ENABLED: 'false'
+      KAFKA_MOCK: 'false'
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MYSQL_HOST: mysql
+      MYSQL_USER: acceptance
+      MYSQL_PASSWORD: ${ACCEPT_DB_PASSWORD:?}
+      REDIS_HOST: redis
+      SECURITY_JWT_SECRET: ${ACCEPT_JWT_SECRET:?}
+      SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: 'false'
+      SPRING_CLOUD_NACOS_CONFIG_ENABLED: 'false'
+      SPRING_KAFKA_ADMIN_PROPERTIES_REPLICATION_FACTOR: '1'
+networks:
+  default:
+    labels: *labels
